@@ -2,11 +2,11 @@
 
 Reachout loads a read-only JSON bundle (`data/seed.json`) compiled from a CSV file via `scripts/import-seed.ts`.
 
-The repository ships with verified starter research in `data/startups_seed_verified.csv`, generating `data/seed.json` and `data/import-rejects.json`. Only source-backed facts belong in the bundle—empty fields remain `null` or empty (`[]`), and unverified candidate rows are isolated in `data/import-rejects.json`.
+The repository ships with verified starter research in `data/startups_seed_verified_v2.csv` (with `data/startups_seed_verified.csv` kept as earlier baseline), generating `data/seed.json` and `data/import-rejects.json`. Only source-backed facts belong in the bundle—empty fields remain `null` or empty (`[]`), and unverified candidate rows are isolated in `data/import-rejects.json`.
 
 ## How to Swap In Your Own Researched Data
 
-1. Edit `data/startups_seed_verified.csv` or create `data/seed.csv` with the columns below (`scripts/import-seed.ts` checks `data/seed.csv` first, then `data/startups_seed_verified.csv`).
+1. Edit `data/startups_seed_verified_v2.csv` or create `data/seed.csv` with the columns below (`scripts/import-seed.ts` checks `data/seed.csv`, then `data/startups_seed_verified_v2.csv`, then `data/startups_seed_verified.csv`).
 2. Populate researched rows. Every startup and founder **must** include at least one valid `http://` or `https://` source URL.
 3. Run:
    ```bash
@@ -26,11 +26,11 @@ The repository ships with verified starter research in `data/startups_seed_verif
 | --- | --- | --- | --- |
 | `startupId` | Yes | Unique slug | `Startup.id` |
 | `name` | Yes | String | `Startup.name` |
-| `domain` | Yes | Domain (`clueso.io`) | `Startup.domain` |
+| `domain` | No | Domain (`clueso.io`) or blank when unverified | `Startup.domain` |
 | `oneLiner` | Yes | String | `Startup.oneLiner` |
 | `sector` | Yes | String (e.g. `AI / Enterprise video`) | `Startup.sector` |
-| `stage` | Yes | `preSeed \| seed \| seriesA \| seriesB \| seriesC+ \| growth` (case/space-insensitive) | `Startup.stage` |
-| `city` | Yes | `;`-delimited cities (e.g. `Bengaluru; San Francisco`) | `Startup.cities[]` & `primaryCity` |
+| `stage` | No | `preSeed \| seed \| seriesA \| seriesB \| seriesC+ \| growth` (case/space-insensitive; blank defaults to `"unknown"`) | `Startup.stage` |
+| `city` | No | `;`-delimited cities (e.g. `Bengaluru; San Francisco`) or blank | `Startup.cities[]` & `primaryCity` |
 | `foundedYear` | No | Integer (`1990`–`2030`) or blank | `Startup.foundedYear` |
 | `fundingNote` | No | String or blank | `Startup.fundingNote` |
 | `techStack` | No | `\|`-separated strings | `Startup.techStack[]` |

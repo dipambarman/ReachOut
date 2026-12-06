@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T17:56:34.414Z",
+  "generatedAt": "2026-12-06T19:40:27.507Z",
   "isSampleData": false,
   "startups": [
     {
@@ -18,7 +18,7 @@
       "foundedYear": 2023,
       "fundingNote": "$10M Series A led by Dharana Capital (Oct 2026); total about $12M; earlier $1.4M seed led by f7 Ventures (Apr 2024); Y Combinator W23.",
       "techStack": [],
-      "hiringSignal": "3 open roles shortly after Series A (per Seedtable listing, Oct-Dec 2026)",
+      "hiringSignal": "3 open roles shortly after Series A (per Seedtable listing)",
       "whyInteresting": "1,000+ business customers; IIT Madras founders; fresh Series A with hiring.",
       "sourceUrls": [
         "https://yourstory.com/2026/10/agentic-video-startup-clueso-raises-series-a-funding",
@@ -50,6 +50,117 @@
         "https://india.entrepreneur.com/business-news/shamrock-ai-raises-usd-5-mn-seed-round-led-by-endiya-partners",
         "https://startupfeed.in/shillong-startup-shamrock-ai-5-mn-seed-round/",
         "https://www.business-standard.com/companies/start-ups/shamrock-ai-raises-5-million-in-seed-funding-led-by-endiya-partners-126101401120_1.html"
+      ]
+    },
+    {
+      "id": "s_soket",
+      "name": "Soket AI",
+      "domain": "soket.ai",
+      "oneLiner": "Frontier AI research lab building open foundation models (EKA-1, 26B parameters) for math, code, reasoning and agentic use.",
+      "sector": "AI / Foundation models",
+      "stage": "seed",
+      "city": "Bengaluru",
+      "primaryCity": "Bengaluru",
+      "cities": [
+        "Bengaluru"
+      ],
+      "foundedYear": 2019,
+      "fundingNote": "$27M seed led by IndiaAI Mission with Bajaj Finserv Intelligence, Pennant Technologies, Finvolve and India Accelerator (announced Dec 1, 2026).",
+      "techStack": [],
+      "hiringSignal": "Founder told TechCrunch it is in talks to raise over $200M within 4-6 months",
+      "whyInteresting": "Sovereign AI lab backed by the IndiaAI Mission; open-weights model released; research-heavy team.",
+      "sourceUrls": [
+        "https://techcrunch.com/2026/12/01/india-leads-sokets-27m-round-after-vcs-doubted-its-ai-model-ambitions/",
+        "https://yourstory.com/2026/12/soketai-raises-27-million-seed-round-govt-india-ai-mission",
+        "https://www.dealstreetasia.com/stories/soket-ai-indiaai-mission-502851",
+        "https://www.business-standard.com/companies/start-ups/indiaai-mission-leads-27-million-seed-round-in-soket-ai-for-frontier-ai-126120101386_1.html"
+      ]
+    },
+    {
+      "id": "s_blurgs",
+      "name": "Blurgs AI",
+      "domain": "blurgs.ai",
+      "oneLiner": "AI intelligence platforms for defence, national security and commercial maritime operations.",
+      "sector": "Deeptech / Defence and maritime AI",
+      "stage": "seed",
+      "city": "Chennai",
+      "primaryCity": "Chennai",
+      "cities": [
+        "Chennai",
+        "Bengaluru"
+      ],
+      "foundedYear": 2020,
+      "fundingNote": "$2.2M seed led by Pravega Ventures and Shastra VC with angels Suraj Nalin and Yashwanth Madhusudhan (Jul 7, 2026); first institutional round.",
+      "techStack": [],
+      "hiringSignal": "Team of about 40, reportedly planned to nearly double (per Indian Startup Times)",
+      "whyInteresting": "IIT Madras founders; customers reportedly include the Indian Navy and Coast Guard.",
+      "sourceUrls": [
+        "https://www.business-standard.com/technology/tech-news/blurgs-ai-raises-2-2-million-to-expand-maritime-defence-ai-platforms-126070700358_1.html",
+        "https://www.deccanherald.com/business/companies/iit-madras-alumnis-startup-raises-usd-22-million-to-accelerate-global-expansion-4065260",
+        "https://news.ventureintelligence.com/private-equity/defence-focused-ai-co.-blurgs-raises-%242.2-m-led-by-pravega-ventures%2C-shastra-vc"
+      ]
+    },
+    {
+      "id": "s_tattvam",
+      "name": "Tattvam AI",
+      "domain": "",
+      "oneLiner": "Building the AI layer of chip design to shorten manual semiconductor development cycles.",
+      "sector": "Deeptech / Semiconductor AI",
+      "stage": "preSeed",
+      "city": "Bengaluru",
+      "primaryCity": "Bengaluru",
+      "cities": [
+        "Bengaluru"
+      ],
+      "foundedYear": null,
+      "fundingNote": "$1.7M pre-seed led by Seedcamp with EWOR, Entropy Industrial Ventures, Concept Ventures and angel Stan Boland. Announcement date not captured.",
+      "techStack": [],
+      "hiringSignal": null,
+      "whyInteresting": "Chip-design AI; founders with early-engineer experience at CoMind and Fractile.",
+      "sourceUrls": [
+        "https://www.deccanherald.com/amp/story/business/companies/deeptech-startup-tattvam-ai-raises-17-million-3911963"
+      ]
+    },
+    {
+      "id": "s_aina",
+      "name": "Aina",
+      "domain": "",
+      "oneLiner": "AI-native consumer hardware interfaces; launched Dune, a three-key context-aware keypad.",
+      "sector": "Consumer hardware / AI",
+      "stage": "seed",
+      "city": "Bengaluru",
+      "primaryCity": "Bengaluru",
+      "cities": [
+        "Bengaluru",
+        "San Francisco"
+      ],
+      "foundedYear": null,
+      "fundingNote": "$5.5M seed led by Redstart Labs (Info Edge) and 360 ONE Asset with Antler, Blume Founders Fund, MIXI Global Investments and angels (Jul 2026).",
+      "techStack": [],
+      "hiringSignal": "Using the funds to expand engineering and product teams across Bengaluru and San Francisco",
+      "whyInteresting": "Rare AI-hardware bet in India; founder is former Ultrahuman VP of Hardware.",
+      "sourceUrls": [
+        "https://india.entrepreneur.com/?p=97928",
+        "https://business-standard.com/companies/start-ups/ai-hardware-startup-aina-raises-5-5-mn-to-build-next-generation-interface-126071601013_1.html"
+      ]
+    },
+    {
+      "id": "s_h2loop",
+      "name": "H2LooP",
+      "domain": "",
+      "oneLiner": "AI-native tools for speeding up system software development for hardware systems.",
+      "sector": "AI / Developer tools / Hardware",
+      "stage": "unknown",
+      "city": "",
+      "primaryCity": "",
+      "cities": [],
+      "foundedYear": null,
+      "fundingNote": "$2M funding led by Speciale Invest and 3one4 Capital (Apr 7, 2026). Round stage not stated in the source I read.",
+      "techStack": [],
+      "hiringSignal": null,
+      "whyInteresting": "Developer tooling for embedded and hardware software teams.",
+      "sourceUrls": [
+        "https://businesstoday.in/technology/story/ai-startup-h2loop-raises-2-million-funding-led-by-speciale-invest-3one4-capital-524375-2026-04-07"
       ]
     }
   ],
@@ -235,6 +346,256 @@
       "sourceUrls": [
         "https://app.dealroom.co/companies/shamrock_ai",
         "https://startupfeed.in/shillong-startup-shamrock-ai-5-mn-seed-round/"
+      ]
+    },
+    {
+      "id": "f_soket_upperwal",
+      "startupId": "s_soket",
+      "name": "Abhishek Upperwal",
+      "title": "Founder and CEO",
+      "titleIsFallback": false,
+      "college": "IISc Bengaluru",
+      "pastCompanies": [],
+      "bio": "Founder and CEO of Soket AI; started with data work for India's smart cities programme (per Dealroom).",
+      "linkedinUrl": null,
+      "twitterUrl": null,
+      "email": null,
+      "emailStatus": "unknown",
+      "emailConfidence": 0,
+      "emailEvidence": null,
+      "emailEvidenceItems": [],
+      "lastVerifiedAt": null,
+      "profileCompleteness": "complete",
+      "missingFields": [],
+      "sourceUrls": [
+        "https://www.business-standard.com/amp/content/press-releases-ani/pennant-technologies-invests-usd-2-million-in-soket-ai-to-build-frontier-ai-from-india-126111900012_1.html",
+        "https://app.dealroom.co/companies/soket_ai",
+        "https://techcrunch.com/2026/12/01/india-leads-sokets-27m-round-after-vcs-doubted-its-ai-model-ambitions/"
+      ]
+    },
+    {
+      "id": "f_soket_singh",
+      "startupId": "s_soket",
+      "name": "Mayank Singh",
+      "title": "Co-founder and Chief Science Officer",
+      "titleIsFallback": false,
+      "college": "IIT Kharagpur",
+      "pastCompanies": [],
+      "bio": "Associate Professor at IIT Gandhinagar; PhD from IIT Kharagpur (per Pennant Technologies release).",
+      "linkedinUrl": null,
+      "twitterUrl": null,
+      "email": null,
+      "emailStatus": "unknown",
+      "emailConfidence": 0,
+      "emailEvidence": null,
+      "emailEvidenceItems": [],
+      "lastVerifiedAt": null,
+      "profileCompleteness": "complete",
+      "missingFields": [],
+      "sourceUrls": [
+        "https://www.business-standard.com/amp/content/press-releases-ani/pennant-technologies-invests-usd-2-million-in-soket-ai-to-build-frontier-ai-from-india-126111900012_1.html",
+        "https://app.dealroom.co/companies/soket_ai"
+      ]
+    },
+    {
+      "id": "f_blurgs_mohanty",
+      "startupId": "s_blurgs",
+      "name": "Roshan Raj Mohanty",
+      "title": "Co-founder and CEO",
+      "titleIsFallback": false,
+      "college": "IIT Madras",
+      "pastCompanies": [],
+      "bio": "Co-founder and CEO; drives the 'Make in India for the World' vision (per The Week).",
+      "linkedinUrl": null,
+      "twitterUrl": null,
+      "email": null,
+      "emailStatus": "unknown",
+      "emailConfidence": 0,
+      "emailEvidence": null,
+      "emailEvidenceItems": [],
+      "lastVerifiedAt": null,
+      "profileCompleteness": "complete",
+      "missingFields": [],
+      "sourceUrls": [
+        "https://www.theweek.in/news/maritime/2026/07/07/blurgs-ai-funding-maritime-defence-intelligence.html",
+        "https://www.deccanherald.com/business/companies/iit-madras-alumnis-startup-raises-usd-22-million-to-accelerate-global-expansion-4065260"
+      ]
+    },
+    {
+      "id": "f_blurgs_kori",
+      "startupId": "s_blurgs",
+      "name": "Avinash Kori",
+      "title": "Co-founder and Chief Scientist",
+      "titleIsFallback": false,
+      "college": "IIT Madras",
+      "pastCompanies": [],
+      "bio": "PhD in AI from Imperial College London; leads technology strategy.",
+      "linkedinUrl": null,
+      "twitterUrl": null,
+      "email": null,
+      "emailStatus": "unknown",
+      "emailConfidence": 0,
+      "emailEvidence": null,
+      "emailEvidenceItems": [],
+      "lastVerifiedAt": null,
+      "profileCompleteness": "complete",
+      "missingFields": [],
+      "sourceUrls": [
+        "https://www.business-standard.com/technology/tech-news/blurgs-ai-raises-2-2-million-to-expand-maritime-defence-ai-platforms-126070700358_1.html",
+        "https://www.indianstartuptimes.com/startup-deep-dive/blurgs-ai-deep-dive/"
+      ]
+    },
+    {
+      "id": "f_tattvam_babu",
+      "startupId": "s_tattvam",
+      "name": "Bragadeesh Suresh Babu",
+      "title": "Co-founder",
+      "titleIsFallback": true,
+      "college": "IIT Madras",
+      "pastCompanies": [
+        "CoMind",
+        "Fractile"
+      ],
+      "bio": "IIT Madras alumnus; early engineer at CoMind (brain-monitoring startup), then one of the earliest engineers at chip startup Fractile.",
+      "linkedinUrl": null,
+      "twitterUrl": null,
+      "email": null,
+      "emailStatus": "unknown",
+      "emailConfidence": 0,
+      "emailEvidence": null,
+      "emailEvidenceItems": [],
+      "lastVerifiedAt": null,
+      "profileCompleteness": "complete",
+      "missingFields": [],
+      "sourceUrls": [
+        "https://www.deccanherald.com/amp/story/business/companies/deeptech-startup-tattvam-ai-raises-17-million-3911963"
+      ]
+    },
+    {
+      "id": "f_tattvam_jiang",
+      "startupId": "s_tattvam",
+      "name": "Lannan Jiang",
+      "title": "Co-founder",
+      "titleIsFallback": true,
+      "college": null,
+      "pastCompanies": [],
+      "bio": null,
+      "linkedinUrl": null,
+      "twitterUrl": null,
+      "email": null,
+      "emailStatus": "unknown",
+      "emailConfidence": 0,
+      "emailEvidence": null,
+      "emailEvidenceItems": [],
+      "lastVerifiedAt": null,
+      "profileCompleteness": "partial",
+      "missingFields": [
+        "founderTitle",
+        "founderCollege",
+        "founderPastCompanies",
+        "founderBio",
+        "techStack",
+        "linkedinUrl",
+        "twitterUrl",
+        "email"
+      ],
+      "sourceUrls": [
+        "https://www.deccanherald.com/amp/story/business/companies/deeptech-startup-tattvam-ai-raises-17-million-3911963"
+      ]
+    },
+    {
+      "id": "f_aina_shankar",
+      "startupId": "s_aina",
+      "name": "Apoorv Shankar",
+      "title": "Founder",
+      "titleIsFallback": false,
+      "college": null,
+      "pastCompanies": [
+        "Ultrahuman"
+      ],
+      "bio": "Former Ultrahuman Vice President of Hardware.",
+      "linkedinUrl": null,
+      "twitterUrl": null,
+      "email": null,
+      "emailStatus": "unknown",
+      "emailConfidence": 0,
+      "emailEvidence": null,
+      "emailEvidenceItems": [],
+      "lastVerifiedAt": null,
+      "profileCompleteness": "partial",
+      "missingFields": [
+        "founderCollege",
+        "techStack",
+        "linkedinUrl",
+        "twitterUrl",
+        "email"
+      ],
+      "sourceUrls": [
+        "https://india.entrepreneur.com/?p=97928"
+      ]
+    },
+    {
+      "id": "f_h2loop_mishra",
+      "startupId": "s_h2loop",
+      "name": "Sairanjan Mishra",
+      "title": "Co-founder",
+      "titleIsFallback": true,
+      "college": null,
+      "pastCompanies": [],
+      "bio": null,
+      "linkedinUrl": null,
+      "twitterUrl": null,
+      "email": null,
+      "emailStatus": "unknown",
+      "emailConfidence": 0,
+      "emailEvidence": null,
+      "emailEvidenceItems": [],
+      "lastVerifiedAt": null,
+      "profileCompleteness": "partial",
+      "missingFields": [
+        "founderTitle",
+        "founderCollege",
+        "founderPastCompanies",
+        "founderBio",
+        "techStack",
+        "linkedinUrl",
+        "twitterUrl",
+        "email"
+      ],
+      "sourceUrls": [
+        "https://businesstoday.in/technology/story/ai-startup-h2loop-raises-2-million-funding-led-by-speciale-invest-3one4-capital-524375-2026-04-07"
+      ]
+    },
+    {
+      "id": "f_h2loop_agrawal",
+      "startupId": "s_h2loop",
+      "name": "Pulkit Agrawal",
+      "title": "Co-founder",
+      "titleIsFallback": true,
+      "college": null,
+      "pastCompanies": [],
+      "bio": null,
+      "linkedinUrl": null,
+      "twitterUrl": null,
+      "email": null,
+      "emailStatus": "unknown",
+      "emailConfidence": 0,
+      "emailEvidence": null,
+      "emailEvidenceItems": [],
+      "lastVerifiedAt": null,
+      "profileCompleteness": "partial",
+      "missingFields": [
+        "founderTitle",
+        "founderCollege",
+        "founderPastCompanies",
+        "founderBio",
+        "techStack",
+        "linkedinUrl",
+        "twitterUrl",
+        "email"
+      ],
+      "sourceUrls": [
+        "https://businesstoday.in/technology/story/ai-startup-h2loop-raises-2-million-funding-led-by-speciale-invest-3one4-capital-524375-2026-04-07"
       ]
     }
   ]

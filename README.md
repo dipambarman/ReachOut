@@ -48,9 +48,9 @@ See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for Vercel deployment, Netlify/Clou
     5. Tracker (/tracker)    ---> IndexedDB (statuses, Ethereal previewUrl, followUpAt, notes)
 
   [Offline Scripts (never run on Vercel)]
-    data/startups_seed_verified.csv --[scripts/import-seed.ts + Zod]--> data/seed.json (+ data/import-rejects.json)
-    public URLs + APIs             --[scripts/find-emails.ts]--------> data/founder-emails.verified.json
-    fixtures/cvs + expected JSON   --[scripts/eval-cv.ts]------------> CV precision/recall report
+    data/startups_seed_verified_v2.csv --[scripts/import-seed.ts + Zod]--> data/seed.json (+ data/import-rejects.json)
+    data/seed.json                     --[scripts/find-emails.ts]--------> data/founder-emails.verified.json
+    fixtures/cvs + expected JSON       --[scripts/eval-cv.ts]------------> CV precision/recall report
 ```
 
 ## Multi-Source Email Discovery (`scripts/find-emails.ts`)

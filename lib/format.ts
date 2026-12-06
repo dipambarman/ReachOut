@@ -19,7 +19,11 @@ export function formatStartupCities(startup: Pick<Startup, "city" | "cities">): 
   if (startup.cities && startup.cities.length > 0) {
     return startup.cities.join(", ");
   }
-  return startup.city;
+  return startup.city || "Location unlisted";
+}
+
+export function formatStartupStage(stage: Startup["stage"]): string {
+  return stage === "unknown" ? "Stage unlisted" : stage;
 }
 
 export function formatFounderTitle(founder: Pick<Founder, "title">): string {

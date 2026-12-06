@@ -1,4 +1,299 @@
 {
-  "generatedAt": "2026-12-06T23:25:00.000Z",
-  "records": []
+  "generatedAt": "2026-12-06T19:42:37.257Z",
+  "records": [
+    {
+      "founderId": "f_clueso_anand",
+      "address": "akash@clueso.io",
+      "status": "verified",
+      "confidenceScore": 0.55,
+      "evidence": [
+        {
+          "source": "clueso.io",
+          "method": "pattern:first",
+          "detail": "Generated standard \"first\" email pattern",
+          "contribution": 0.05
+        },
+        {
+          "source": "aspmx.l.google.com",
+          "method": "mxLookup",
+          "detail": "Resolved primary MX aspmx.l.google.com",
+          "contribution": 0.1
+        },
+        {
+          "source": "aspmx.l.google.com",
+          "method": "smtpRcpt",
+          "detail": "MX aspmx.l.google.com accepted RCPT TO on non-catch-all domain (250 2.1.5 OK d9443c01a7336-2f1b79045fcsi202619655ad.52 - gsmtp)",
+          "contribution": 0.4
+        }
+      ],
+      "checkedAt": "2026-12-06T19:41:58.797Z"
+    },
+    {
+      "founderId": "f_clueso_prakash",
+      "address": "prajwal@clueso.io",
+      "status": "verified",
+      "confidenceScore": 0.55,
+      "evidence": [
+        {
+          "source": "clueso.io",
+          "method": "pattern:first",
+          "detail": "Generated standard \"first\" email pattern",
+          "contribution": 0.05
+        },
+        {
+          "source": "aspmx.l.google.com",
+          "method": "mxLookup",
+          "detail": "Resolved primary MX aspmx.l.google.com",
+          "contribution": 0.1
+        },
+        {
+          "source": "aspmx.l.google.com",
+          "method": "smtpRcpt",
+          "detail": "MX aspmx.l.google.com accepted RCPT TO on non-catch-all domain (250 2.1.5 OK 41be03b00d2f7-ce123859895si14161171a12.358 - gsmtp)",
+          "contribution": 0.4
+        }
+      ],
+      "checkedAt": "2026-12-06T19:42:03.494Z"
+    },
+    {
+      "founderId": "f_clueso_balar",
+      "address": "neel@clueso.io",
+      "status": "verified",
+      "confidenceScore": 0.55,
+      "evidence": [
+        {
+          "source": "clueso.io",
+          "method": "pattern:first",
+          "detail": "Generated standard \"first\" email pattern",
+          "contribution": 0.05
+        },
+        {
+          "source": "aspmx.l.google.com",
+          "method": "mxLookup",
+          "detail": "Resolved primary MX aspmx.l.google.com",
+          "contribution": 0.1
+        },
+        {
+          "source": "aspmx.l.google.com",
+          "method": "smtpRcpt",
+          "detail": "MX aspmx.l.google.com accepted RCPT TO on non-catch-all domain (250 2.1.5 OK 98e67ed59e1d1-3b5c75095b3si23508986a91.1 - gsmtp)",
+          "contribution": 0.4
+        }
+      ],
+      "checkedAt": "2026-12-06T19:42:07.212Z"
+    },
+    {
+      "founderId": "f_sham_addanki",
+      "address": "sarat@shamrockus.ai",
+      "status": "risky",
+      "confidenceScore": 0.4,
+      "evidence": [
+        {
+          "source": "https://shamrockus.ai",
+          "method": "companyPatternInference",
+          "detail": "Inferred \"first\" pattern from public anuraag@shamrockus.ai",
+          "contribution": 0.25
+        },
+        {
+          "source": "shamrockus.ai",
+          "method": "pattern:first",
+          "detail": "Generated standard \"first\" email pattern",
+          "contribution": 0.05
+        },
+        {
+          "source": "shamrockus-ai.mail.protection.outlook.com",
+          "method": "mxLookup",
+          "detail": "Resolved primary MX shamrockus-ai.mail.protection.outlook.com",
+          "contribution": 0.1
+        },
+        {
+          "source": "shamrockus-ai.mail.protection.outlook.com",
+          "method": "smtpPolicyBlocked",
+          "detail": "SMTP probe blocked by recipient MX policy (550 5.7.1 Service unavailable, Client host [client-ip] blocked using Spamhaus. To request removal from this list see https://www.spamhaus.or); fell back to public-source/MX signals",
+          "contribution": 0
+        }
+      ],
+      "checkedAt": "2026-12-06T19:42:11.988Z"
+    },
+    {
+      "founderId": "f_sham_gallagher",
+      "address": "michael@shamrockus.ai",
+      "status": "risky",
+      "confidenceScore": 0.4,
+      "evidence": [
+        {
+          "source": "https://shamrockus.ai",
+          "method": "companyPatternInference",
+          "detail": "Inferred \"first\" pattern from public anuraag@shamrockus.ai",
+          "contribution": 0.25
+        },
+        {
+          "source": "shamrockus.ai",
+          "method": "pattern:first",
+          "detail": "Generated standard \"first\" email pattern",
+          "contribution": 0.05
+        },
+        {
+          "source": "shamrockus-ai.mail.protection.outlook.com",
+          "method": "mxLookup",
+          "detail": "Resolved primary MX shamrockus-ai.mail.protection.outlook.com",
+          "contribution": 0.1
+        },
+        {
+          "source": "shamrockus-ai.mail.protection.outlook.com",
+          "method": "smtpPolicyBlocked",
+          "detail": "SMTP probe blocked by recipient MX policy (550 5.7.1 Service unavailable, Client host [client-ip] blocked using Spamhaus. To request removal from this list see https://www.spamhaus.or); fell back to public-source/MX signals",
+          "contribution": 0
+        }
+      ],
+      "checkedAt": "2026-12-06T19:42:14.019Z"
+    },
+    {
+      "founderId": "f_sham_nallapati",
+      "address": "anuraag@shamrockus.ai",
+      "status": "verified",
+      "confidenceScore": 1,
+      "evidence": [
+        {
+          "source": "https://shamrockus.ai",
+          "method": "publicPageDirect",
+          "detail": "Found founder email directly on public URL (https://shamrockus.ai)",
+          "contribution": 0.4
+        },
+        {
+          "source": "https://shamrockus.ai",
+          "method": "companyPatternInference",
+          "detail": "Inferred \"first\" pattern from public karthik@shamrockus.ai",
+          "contribution": 0.25
+        },
+        {
+          "source": "shamrockus.ai",
+          "method": "pattern:first",
+          "detail": "Generated standard \"first\" email pattern",
+          "contribution": 0.05
+        },
+        {
+          "source": "shamrockus-ai.mail.protection.outlook.com",
+          "method": "mxLookup",
+          "detail": "Resolved primary MX shamrockus-ai.mail.protection.outlook.com",
+          "contribution": 0.1
+        },
+        {
+          "source": "shamrockus-ai.mail.protection.outlook.com",
+          "method": "smtpCatchAll",
+          "detail": "MX accepted RCPT TO (250 2.1.5 Recipient OK), but domain shamrockus.ai is catch-all",
+          "contribution": 0.25
+        }
+      ],
+      "checkedAt": "2026-12-06T19:42:17.462Z"
+    },
+    {
+      "founderId": "f_soket_upperwal",
+      "address": "abhishek@soket.ai",
+      "status": "risky",
+      "confidenceScore": 0.25,
+      "evidence": [
+        {
+          "source": "soket.ai",
+          "method": "pattern:first",
+          "detail": "Generated standard \"first\" email pattern",
+          "contribution": 0.05
+        },
+        {
+          "source": "smtp.google.com",
+          "method": "mxLookup",
+          "detail": "Resolved primary MX smtp.google.com",
+          "contribution": 0.1
+        },
+        {
+          "source": "smtp.google.com",
+          "method": "smtpCatchAll",
+          "detail": "MX accepted RCPT TO (250 2.1.5 OK d9443c01a7336-2f1b79528fdsi170969985ad.100 - gsmtp), but domain soket.ai is catch-all",
+          "contribution": 0.1
+        }
+      ],
+      "checkedAt": "2026-12-06T19:42:22.350Z"
+    },
+    {
+      "founderId": "f_soket_singh",
+      "address": "mayank@soket.ai",
+      "status": "risky",
+      "confidenceScore": 0.25,
+      "evidence": [
+        {
+          "source": "soket.ai",
+          "method": "pattern:first",
+          "detail": "Generated standard \"first\" email pattern",
+          "contribution": 0.05
+        },
+        {
+          "source": "smtp.google.com",
+          "method": "mxLookup",
+          "detail": "Resolved primary MX smtp.google.com",
+          "contribution": 0.1
+        },
+        {
+          "source": "smtp.google.com",
+          "method": "smtpCatchAll",
+          "detail": "MX accepted RCPT TO (250 2.1.5 OK 41be03b00d2f7-ce1235ccb19si13866013a12.157 - gsmtp), but domain soket.ai is catch-all",
+          "contribution": 0.1
+        }
+      ],
+      "checkedAt": "2026-12-06T19:42:27.949Z"
+    },
+    {
+      "founderId": "f_blurgs_mohanty",
+      "address": "roshan.raj@blurgs.ai",
+      "status": "verified",
+      "confidenceScore": 0.55,
+      "evidence": [
+        {
+          "source": "blurgs.ai",
+          "method": "pattern:first.last",
+          "detail": "Generated standard \"first.last\" email pattern",
+          "contribution": 0.05
+        },
+        {
+          "source": "aspmx.l.google.com",
+          "method": "mxLookup",
+          "detail": "Resolved primary MX aspmx.l.google.com",
+          "contribution": 0.1
+        },
+        {
+          "source": "aspmx.l.google.com",
+          "method": "smtpRcpt",
+          "detail": "MX aspmx.l.google.com accepted RCPT TO on non-catch-all domain (250 2.1.5 OK d9443c01a7336-2f1b7902a87si173237265ad.42 - gsmtp)",
+          "contribution": 0.4
+        }
+      ],
+      "checkedAt": "2026-12-06T19:42:33.390Z"
+    },
+    {
+      "founderId": "f_blurgs_kori",
+      "address": "avinash.kori@blurgs.ai",
+      "status": "verified",
+      "confidenceScore": 0.55,
+      "evidence": [
+        {
+          "source": "blurgs.ai",
+          "method": "pattern:first.last",
+          "detail": "Generated standard \"first.last\" email pattern",
+          "contribution": 0.05
+        },
+        {
+          "source": "aspmx.l.google.com",
+          "method": "mxLookup",
+          "detail": "Resolved primary MX aspmx.l.google.com",
+          "contribution": 0.1
+        },
+        {
+          "source": "aspmx.l.google.com",
+          "method": "smtpRcpt",
+          "detail": "MX aspmx.l.google.com accepted RCPT TO on non-catch-all domain (250 2.1.5 OK d9443c01a7336-2f1b7944e15si166877265ad.90 - gsmtp)",
+          "contribution": 0.4
+        }
+      ],
+      "checkedAt": "2026-12-06T19:42:37.257Z"
+    }
+  ]
 }

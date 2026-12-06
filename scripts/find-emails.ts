@@ -46,8 +46,24 @@ function clamp01(val: number): number {
   return Math.round(Math.max(0, Math.min(1, val)) * 100) / 100;
 }
 
-function splitNameParts(founderName: string): { first: string; last: string } {
-  const clean = founderName
+export function splitNameParts(founderName: string): {
+  first: string;
+  middle: string;
+  last: string;
+  aliases: string[];
+} {
+  const aliases: string[] = [];
+  const parenRegex = /\(([^)]+)\)/g;
+  let match: RegExpExecArray | null;
+  while ((match = parenRegex.exec(founderName)) !== null) {
+    const inside = match[1].toLowerCase().replace(/[^a-z\s]/g, " ").trim();
+    for (const token of inside.split(/\s+/)) {
+      if (token.length >= 2) aliases.push(token);
+    }
+  }
+
+  const withoutParens = founderName.replace(/\([^)]*\)/g, " ");
+  const clean = withoutParens
     .replace(/^\[SAMPLE\]\s*/i, "")
     .toLowerCase()
     .replace(/[^a-z\s]/g, " ")
@@ -55,7 +71,9 @@ function splitNameParts(founderName: string): { first: string; last: string } {
   const parts = clean.split(/\s+/).filter(Boolean);
   return {
     first: parts[0] ?? "",
+    middle: parts.length >= 3 ? parts[1] : "",
     last: parts.length > 1 ? parts[parts.length - 1] : "",
+    aliases,
   };
 }
 
@@ -63,17 +81,36 @@ export function generateEmailPatterns(
   founderName: string,
   domain: string
 ): { address: string; pattern: PatternKind }[] {
-  const { first, last } = splitNameParts(founderName);
+  const { first, middle, last, aliases } = splitNameParts(founderName);
   const cleanDomain = domain.trim().toLowerCase();
   if (!first || !cleanDomain) return [];
 
-  const list: { address: string; pattern: PatternKind }[] = [
-    { address: `${first}@${cleanDomain}`, pattern: "first" },
-  ];
+  const list: { address: string; pattern: PatternKind }[] = [];
+  const seen = new Set<string>();
+  const push = (address: string, pattern: PatternKind) => {
+    if (!seen.has(address)) {
+      seen.add(address);
+      list.push({ address, pattern });
+    }
+  };
+
+  push(`${first}@${cleanDomain}`, "first");
   if (last) {
-    list.push({ address: `${first}.${last}@${cleanDomain}`, pattern: "first.last" });
-    list.push({ address: `${first}${last[0]}@${cleanDomain}`, pattern: "firstl" });
-    list.push({ address: `${first[0]}.${last}@${cleanDomain}`, pattern: "f.last" });
+    push(`${first}.${last}@${cleanDomain}`, "first.last");
+    push(`${first}${last[0]}@${cleanDomain}`, "firstl");
+    push(`${first[0]}.${last}@${cleanDomain}`, "f.last");
+  }
+  if (middle) {
+    push(`${first}.${middle}@${cleanDomain}`, "first.last");
+    push(`${first}${middle}@${cleanDomain}`, "first");
+  }
+  for (const alias of aliases) {
+    if (alias !== first) {
+      push(`${alias}@${cleanDomain}`, "first");
+      if (last) {
+        push(`${alias}.${last}@${cleanDomain}`, "first.last");
+      }
+    }
   }
   return list;
 }
@@ -99,14 +136,47 @@ function applyPattern(
 
 export function isIgnoredEmail(email: string): boolean {
   const lower = email.toLowerCase();
+  const local = lower.split("@")[0] ?? "";
   return (
     lower.includes("noreply") ||
     lower.includes("no-reply") ||
     lower.endsWith("@users.noreply.github.com") ||
-    lower.startsWith("support@") ||
-    lower.startsWith("info@") ||
-    lower.startsWith("hello@") ||
-    lower.startsWith("careers@")
+    [
+      "support",
+      "info",
+      "hello",
+      "careers",
+      "privacy",
+      "security",
+      "contact",
+      "sales",
+      "admin",
+      "press",
+      "team",
+      "hi",
+      "hr",
+      "jobs",
+      "india",
+      "legal",
+      "partnerships",
+      "partnership",
+      "founders",
+      "founder",
+      "office",
+      "mail",
+      "media",
+      "investor",
+      "investors",
+      "demo",
+      "billing",
+      "connect",
+      "enquiries",
+      "enquiry",
+      "inquiry",
+      "feedback",
+      "community",
+      "research",
+    ].includes(local)
   );
 }
 
@@ -143,53 +213,125 @@ async function fetchJsonWithRateLimit(
   }
 }
 
+interface DomainCrawlResult {
+  discoveredEmails: { email: string; url: string }[];
+  githubOrgs: string[];
+}
+
+const domainCrawlCache = new Map<string, Promise<DomainCrawlResult>>();
+
+function isCompanyDomainUrl(url: string, domain: string): boolean {
+  try {
+    const host = new URL(url).hostname.toLowerCase();
+    return host === domain || host.endsWith(`.${domain}`);
+  } catch {
+    return false;
+  }
+}
+
+async function crawlPublicUrlsForDomain(
+  domain: string,
+  extraUrls: string[]
+): Promise<DomainCrawlResult> {
+  const emailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
+  const ghRegex = /https?:\/\/github\.com\/([a-zA-Z0-9_-]+)/gi;
+  const candidateUrls = Array.from(
+    new Set([
+      ...(domain.endsWith(".example") || domain === "example.com"
+        ? []
+        : [
+            `https://${domain}`,
+            `https://${domain}/about`,
+            `https://${domain}/contact`,
+            `https://${domain}/team`,
+          ]),
+      ...extraUrls,
+    ])
+  ).filter((u) => u && !isDisallowedScrapeUrl(u));
+
+  const discoveredEmails: { email: string; url: string }[] = [];
+  const githubOrgs = new Set<string>();
+  const seenEmailSource = new Set<string>();
+
+  await Promise.all(
+    candidateUrls.map(async (url) => {
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 4500);
+        const res = await fetch(url, {
+          signal: controller.signal,
+          headers: { "User-Agent": USER_AGENT },
+        });
+        clearTimeout(timer);
+        if (!res.ok) return;
+
+        const html = await res.text();
+        for (const m of html.match(emailRegex) ?? []) {
+          const lower = m.toLowerCase();
+          if (lower.endsWith(`@${domain}`)) {
+            const key = `${lower}|${url}`;
+            if (!seenEmailSource.has(key)) {
+              seenEmailSource.add(key);
+              discoveredEmails.push({ email: lower, url });
+            }
+          }
+        }
+        if (isCompanyDomainUrl(url, domain)) {
+          let ghMatch: RegExpExecArray | null;
+          while ((ghMatch = ghRegex.exec(html)) !== null) {
+            const org = ghMatch[1]?.toLowerCase();
+            if (org && !["features", "pricing", "marketplace", "login"].includes(org)) {
+              githubOrgs.add(org);
+            }
+          }
+        }
+      } catch {
+        // Skip unreachable URL cleanly
+      }
+    })
+  );
+
+  return {
+    discoveredEmails,
+    githubOrgs: Array.from(githubOrgs),
+  };
+}
+
+function getDomainCrawl(
+  domain: string,
+  publicUrls: string[]
+): Promise<DomainCrawlResult> {
+  const key = `${domain}|${publicUrls.slice().sort().join(",")}`;
+  const cached = domainCrawlCache.get(key);
+  if (cached) return cached;
+  const p = crawlPublicUrlsForDomain(domain, publicUrls);
+  domainCrawlCache.set(key, p);
+  return p;
+}
+
 /**
- * Stage A: Collect public emails at @domain from provided URLs and infer domain naming pattern.
+ * Stage A: Collect public emails at @domain from company website + source URLs and infer naming pattern.
  */
 async function stageCompanyPatternInference(
   target: EmailFinderTarget,
   addCandidate: (address: string, item: EmailEvidenceItem) => void
-) {
+): Promise<string[]> {
   const cleanDomain = target.domain.toLowerCase();
-  const { first, last } = splitNameParts(target.founderName);
-  const emailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
-  const discoveredAtDomain: { email: string; url: string }[] = [];
+  const { first, last, aliases } = splitNameParts(target.founderName);
+  const firstNames = [first, ...aliases].filter(Boolean);
+  const crawl = await getDomainCrawl(cleanDomain, target.publicUrls);
 
-  for (const url of target.publicUrls) {
-    if (isDisallowedScrapeUrl(url)) continue;
-    try {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 5000);
-      const res = await fetch(url, {
-        signal: controller.signal,
-        headers: { "User-Agent": USER_AGENT },
-      });
-      clearTimeout(timer);
-      if (!res.ok) continue;
-
-      const html = await res.text();
-      const matches = html.match(emailRegex) ?? [];
-      for (const m of matches) {
-        const lower = m.toLowerCase();
-        if (lower.endsWith(`@${cleanDomain}`)) {
-          discoveredAtDomain.push({ email: lower, url });
-        }
-      }
-    } catch {
-      // Skip unreachable URL cleanly
-    }
-  }
-
-  for (const hit of discoveredAtDomain) {
+  for (const hit of crawl.discoveredEmails) {
     const localPart = hit.email.split("@")[0] ?? "";
     const matchesFounder =
-      (first && localPart.includes(first)) || (last && localPart.includes(last));
+      firstNames.some((fn) => localPart.includes(fn)) ||
+      (last && localPart.includes(last));
 
     if (matchesFounder && !isIgnoredEmail(hit.email)) {
       addCandidate(hit.email, {
         source: hit.url,
         method: "publicPageDirect",
-        detail: `Found founder email directly on public URL`,
+        detail: `Found founder email directly on public URL (${hit.url})`,
         contribution: 0.4,
       });
       continue;
@@ -211,6 +353,63 @@ async function stageCompanyPatternInference(
       }
     }
   }
+
+  return crawl.githubOrgs;
+}
+
+const githubCommitEmailsCache = new Map<
+  string,
+  Promise<{ name: string; email: string; repoUrl: string }[]>
+>();
+
+async function fetchGitHubOrgCommitAuthors(
+  orgCandidates: string[]
+): Promise<{ name: string; email: string; repoUrl: string }[]> {
+  const key = orgCandidates.join(",");
+  const cached = githubCommitEmailsCache.get(key);
+  if (cached) return cached;
+
+  const work = (async () => {
+    const ghHeaders = { Accept: "application/vnd.github+json" };
+    const collected: { name: string; email: string; repoUrl: string }[] = [];
+    for (const orgCandidate of orgCandidates) {
+      if (!orgCandidate) continue;
+      const reposData = (await fetchJsonWithRateLimit(
+        `https://api.github.com/users/${encodeURIComponent(orgCandidate)}/repos?sort=updated&per_page=3`,
+        ghHeaders
+      )) as { full_name?: string }[] | null;
+
+      if (!Array.isArray(reposData)) continue;
+
+      for (const repo of reposData.slice(0, 2)) {
+        if (!repo.full_name) continue;
+        const commits = (await fetchJsonWithRateLimit(
+          `https://api.github.com/repos/${repo.full_name}/commits?per_page=5`,
+          ghHeaders
+        )) as
+          | { commit?: { author?: { name?: string; email?: string } } }[]
+          | null;
+        if (!Array.isArray(commits)) continue;
+
+        for (const c of commits) {
+          const email = c.commit?.author?.email?.trim().toLowerCase() ?? "";
+          const name = c.commit?.author?.name?.trim() ?? "";
+          if (email && !isIgnoredEmail(email)) {
+            collected.push({
+              name,
+              email,
+              repoUrl: `https://github.com/${repo.full_name}`,
+            });
+          }
+        }
+      }
+      if (collected.length > 0) break;
+    }
+    return collected;
+  })();
+
+  githubCommitEmailsCache.set(key, work);
+  return work;
 }
 
 /**
@@ -218,53 +417,49 @@ async function stageCompanyPatternInference(
  */
 async function stageGitHubCommitEmails(
   target: EmailFinderTarget,
+  discoveredOrgs: string[],
   addCandidate: (address: string, item: EmailEvidenceItem) => void
 ) {
   const cleanDomain = target.domain.toLowerCase();
   if (cleanDomain.endsWith(".example") || cleanDomain === "example.com") return;
 
-  const orgCandidate =
-    target.githubOrg ||
-    cleanDomain.split(".")[0]?.replace(/[^a-z0-9-]/gi, "") ||
-    "";
-  if (!orgCandidate) return;
+  const domainStem = cleanDomain.split(".")[0]?.replace(/[^a-z0-9-]/gi, "") || "";
+  const orgCandidates = Array.from(
+    new Set([target.githubOrg || "", ...discoveredOrgs, domainStem].filter(Boolean))
+  );
+  if (orgCandidates.length === 0) return;
 
-  const ghHeaders = { Accept: "application/vnd.github+json" };
-  const reposData = (await fetchJsonWithRateLimit(
-    `https://api.github.com/users/${encodeURIComponent(orgCandidate)}/repos?sort=updated&per_page=3`,
-    ghHeaders
-  )) as { full_name?: string }[] | null;
+  const commits = await fetchGitHubOrgCommitAuthors(orgCandidates);
+  const { first, last, aliases } = splitNameParts(target.founderName);
+  const firstNames = [first, ...aliases].filter(Boolean);
 
-  if (!Array.isArray(reposData)) return;
+  for (const c of commits) {
+    if (!c.email.endsWith(`@${cleanDomain}`)) continue;
+    const authorName = c.name.toLowerCase();
+    const nameMatch =
+      firstNames.some((fn) => authorName.includes(fn)) ||
+      (last && authorName.includes(last));
 
-  const { first, last } = splitNameParts(target.founderName);
-  for (const repo of reposData.slice(0, 2)) {
-    if (!repo.full_name) continue;
-    const commits = (await fetchJsonWithRateLimit(
-      `https://api.github.com/repos/${repo.full_name}/commits?per_page=5`,
-      ghHeaders
-    )) as
-      | { commit?: { author?: { name?: string; email?: string } } }[]
-      | null;
-    if (!Array.isArray(commits)) continue;
-
-    for (const c of commits) {
-      const authorEmail = c.commit?.author?.email?.trim().toLowerCase() ?? "";
-      const authorName = c.commit?.author?.name?.trim().toLowerCase() ?? "";
-      if (!authorEmail || isIgnoredEmail(authorEmail)) continue;
-
-      const domainMatch = authorEmail.endsWith(`@${cleanDomain}`);
-      const nameMatch =
-        (first && authorName.includes(first)) ||
-        (last && authorName.includes(last));
-
-      if (domainMatch && nameMatch) {
-        addCandidate(authorEmail, {
-          source: `https://github.com/${repo.full_name}`,
-          method: "githubCommitAuthor",
-          detail: `Matched commit author "${c.commit?.author?.name}" in ${repo.full_name}`,
-          contribution: 0.3,
-        });
+    if (nameMatch) {
+      addCandidate(c.email, {
+        source: c.repoUrl,
+        method: "githubCommitAuthor",
+        detail: `Matched commit author "${c.name}" in ${c.repoUrl.replace("https://github.com/", "")}`,
+        contribution: 0.3,
+      });
+    } else {
+      const localPart = c.email.split("@")[0] ?? "";
+      const inferred = inferPatternFromLocalPart(localPart);
+      if (inferred) {
+        const derived = applyPattern(inferred, target.founderName, cleanDomain);
+        if (derived) {
+          addCandidate(derived, {
+            source: c.repoUrl,
+            method: "companyPatternInference",
+            detail: `Inferred "${inferred}" pattern from GitHub commit author ${c.email}`,
+            contribution: 0.25,
+          });
+        }
       }
     }
   }
@@ -345,17 +540,67 @@ async function stagePackageMaintainers(
   }
 }
 
+export type SmtpOutcome =
+  | "accepted"
+  | "user_rejected"
+  | "policy_blocked"
+  | "blocked_or_timeout";
+
+export function classifySmtpReply(code: number, replyLine: string): SmtpOutcome {
+  if (code === 250 || code === 251) return "accepted";
+  const lower = replyLine.toLowerCase();
+  if (
+    /^5\d{2}\s+5\.7\./.test(lower) ||
+    /spamhaus|blacklist|rbl|reputation|client host.*blocked|blocked using|policy|service unavailable|access denied|relay access denied/.test(
+      lower
+    )
+  ) {
+    return "policy_blocked";
+  }
+  if (
+    /^5\d{2}\s+5\.1\.(1|10)\b/.test(lower) ||
+    code === 551 ||
+    code === 553 ||
+    /no such user|nosuchuser|user unknown|unknown user|does not exist|recipient not found|mailbox unavailable|invalid recipient/.test(
+      lower
+    )
+  ) {
+    return "user_rejected";
+  }
+  if (code >= 500) return "user_rejected";
+  return "blocked_or_timeout";
+}
+
+function sanitizeSmtpReply(line: string): string {
+  return line
+    .replace(/\[[^\]]+\]/g, "[client-ip]")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 140);
+}
+
+const mxLookupCache = new Map<string, Promise<string | null>>();
+
 async function lookupBestMx(domain: string): Promise<string | null> {
   if (domain.endsWith(".example") || domain === "example.com") return null;
-  try {
-    const records = await dns.resolveMx(domain);
-    if (!records || records.length === 0) return null;
-    records.sort((a, b) => a.priority - b.priority);
-    return records[0].exchange;
-  } catch {
-    return null;
-  }
+  const cached = mxLookupCache.get(domain);
+  if (cached) return cached;
+
+  const work = (async () => {
+    try {
+      const records = await dns.resolveMx(domain);
+      if (!records || records.length === 0) return null;
+      records.sort((a, b) => a.priority - b.priority);
+      return records[0].exchange;
+    } catch {
+      return null;
+    }
+  })();
+  mxLookupCache.set(domain, work);
+  return work;
 }
+
+let cliBinaryAvailable: boolean | null = null;
 
 async function tryCheckIfEmailExistsCli(email: string): Promise<{
   available: boolean;
@@ -363,12 +608,14 @@ async function tryCheckIfEmailExistsCli(email: string): Promise<{
   catchAll?: boolean;
   detail?: string;
 }> {
+  if (cliBinaryAvailable === false) return { available: false };
   try {
     const { stdout } = await execFileAsync(
       "check-if-email-exists",
       ["--json", email],
       { timeout: 10000 }
     );
+    cliBinaryAvailable = true;
     const data = JSON.parse(stdout) as {
       is_reachable?: "safe" | "risky" | "invalid" | "unknown";
       smtp?: { is_catch_all?: boolean };
@@ -386,33 +633,66 @@ async function tryCheckIfEmailExistsCli(email: string): Promise<{
       detail: `check-if-email-exists CLI reported "${reachable}"`,
     };
   } catch {
+    cliBinaryAvailable = false;
     return { available: false };
   }
 }
 
+export interface SmtpProbeEntry {
+  outcome: SmtpOutcome;
+  reply: string;
+}
+
 /**
- * Read-only SMTP RCPT TO probe (never sends DATA / never sends mail).
+ * Read-only batched SMTP RCPT TO probe (never sends DATA / never sends mail).
  */
-function smtpRcptProbe(
+function smtpRcptBatchProbe(
   mxHost: string,
   domain: string,
-  targetEmail: string
-): Promise<"accepted" | "rejected" | "blocked_or_timeout"> {
+  targetEmails: string[]
+): Promise<Map<string, SmtpProbeEntry>> {
+  const results = new Map<string, SmtpProbeEntry>();
+  if (targetEmails.length === 0) return Promise.resolve(results);
+
   return new Promise((resolve) => {
     const socket = net.createConnection({ host: mxHost, port: 25 });
     let step = 0;
+    let idx = 0;
+    let currentTarget: string | null = null;
     let buffer = "";
     let settled = false;
 
-    const finish = (res: "accepted" | "rejected" | "blocked_or_timeout") => {
+    const finish = (fallbackOutcome: SmtpOutcome, fallbackReply: string) => {
       if (settled) return;
       settled = true;
+      for (const addr of targetEmails) {
+        if (!results.has(addr)) {
+          results.set(addr, { outcome: fallbackOutcome, reply: fallbackReply });
+        }
+      }
       socket.destroy();
-      resolve(res);
+      resolve(results);
     };
 
-    socket.setTimeout(5000, () => finish("blocked_or_timeout"));
-    socket.on("error", () => finish("blocked_or_timeout"));
+    socket.setTimeout(5000, () =>
+      finish("blocked_or_timeout", "SMTP port 25 probe timed out")
+    );
+    socket.on("error", (err) =>
+      finish(
+        "blocked_or_timeout",
+        `SMTP port 25 error: ${err.message || "connection failed"}`
+      )
+    );
+
+    const sendNextRcpt = () => {
+      if (idx < targetEmails.length) {
+        currentTarget = targetEmails[idx++];
+        socket.write(`RCPT TO:<${currentTarget}>\r\n`);
+      } else {
+        socket.write(`QUIT\r\n`);
+        finish("blocked_or_timeout", "Session completed");
+      }
+    };
 
     socket.on("data", (chunk) => {
       buffer += chunk.toString("utf8");
@@ -422,6 +702,8 @@ function smtpRcptProbe(
       for (const line of lines) {
         if (!/^\d{3}\s/.test(line)) continue;
         const code = Number(line.slice(0, 3));
+        const cleanReply = sanitizeSmtpReply(line);
+
         if (step === 0 && code === 220) {
           step = 1;
           socket.write(`HELO reachout.local\r\n`);
@@ -430,15 +712,18 @@ function smtpRcptProbe(
           socket.write(`MAIL FROM:<verify@${domain}>\r\n`);
         } else if (step === 2 && code === 250) {
           step = 3;
-          socket.write(`RCPT TO:<${targetEmail}>\r\n`);
-        } else if (step === 3) {
-          socket.write(`QUIT\r\n`);
-          if (code === 250 || code === 251) finish("accepted");
-          else if (code >= 500) finish("rejected");
-          else finish("blocked_or_timeout");
-          return;
+          sendNextRcpt();
+        } else if (step === 3 && currentTarget) {
+          const outcome = classifySmtpReply(code, line);
+          results.set(currentTarget, { outcome, reply: cleanReply });
+          if (outcome === "policy_blocked") {
+            socket.write(`QUIT\r\n`);
+            finish("policy_blocked", cleanReply);
+            return;
+          }
+          sendNextRcpt();
         } else if (code >= 400) {
-          finish("blocked_or_timeout");
+          finish(classifySmtpReply(code, line), cleanReply);
           return;
         }
       }
@@ -455,15 +740,33 @@ export async function runEmailDiscoveryPipeline(
     const norm = address.trim().toLowerCase();
     if (!norm) return;
     const list = candidateEvidence.get(norm) ?? [];
-    if (!list.some((e) => e.method === item.method && e.source === item.source)) {
+    const sameDomainMethod =
+      item.method === "publicPageDirect" || item.method === "companyPatternInference";
+    const itemHost = (() => {
+      try {
+        return new URL(item.source).hostname;
+      } catch {
+        return item.source;
+      }
+    })();
+    const alreadyHas = list.some((e) => {
+      if (e.method !== item.method) return false;
+      if (!sameDomainMethod) return e.source === item.source;
+      try {
+        return new URL(e.source).hostname === itemHost;
+      } catch {
+        return e.source === item.source;
+      }
+    });
+    if (!alreadyHas) {
       list.push(item);
       candidateEvidence.set(norm, list);
     }
   };
 
   // Stages A, B, C
-  await stageCompanyPatternInference(target, addCandidate);
-  await stageGitHubCommitEmails(target, addCandidate);
+  const discoveredOrgs = await stageCompanyPatternInference(target, addCandidate);
+  await stageGitHubCommitEmails(target, discoveredOrgs, addCandidate);
   await stagePackageMaintainers(target, addCandidate);
 
   // Stage D: Pattern candidates
@@ -478,15 +781,26 @@ export async function runEmailDiscoveryPipeline(
 
   // Stage E: Syntax, MX, Catch-all, SMTP RCPT verification
   const mxHost = await lookupBestMx(target.domain);
+  const syntaxValidAddrs = Array.from(candidateEvidence.keys()).filter(
+    (addr) => EmailSyntaxSchema.safeParse(addr).success
+  );
+
   let catchAll: boolean | null = null;
-  if (mxHost) {
-    const probe = await smtpRcptProbe(
-      mxHost,
-      target.domain,
-      `reachout-catchall-${Date.now()}@${target.domain}`
-    );
-    if (probe === "accepted") catchAll = true;
-    else if (probe === "rejected") catchAll = false;
+  let smtpProbeResults = new Map<string, SmtpProbeEntry>();
+  const cliSample =
+    mxHost && syntaxValidAddrs.length > 0
+      ? await tryCheckIfEmailExistsCli(syntaxValidAddrs[0])
+      : { available: false };
+
+  if (mxHost && !cliSample.available && syntaxValidAddrs.length > 0) {
+    const catchAllAddr = `reachout-catchall-${Date.now()}@${target.domain}`;
+    smtpProbeResults = await smtpRcptBatchProbe(mxHost, target.domain, [
+      catchAllAddr,
+      ...syntaxValidAddrs,
+    ]);
+    const catchAllEntry = smtpProbeResults.get(catchAllAddr);
+    if (catchAllEntry?.outcome === "accepted") catchAll = true;
+    else if (catchAllEntry?.outcome === "user_rejected") catchAll = false;
   }
 
   const scoredCandidates: EmailCandidateScore[] = [];
@@ -536,7 +850,14 @@ export async function runEmailDiscoveryPipeline(
       contribution: 0.1,
     });
 
-    const cli = await tryCheckIfEmailExistsCli(address);
+    const hasDirectPublicSource = evidence.some(
+      (e) => e.method === "publicPageDirect" || e.method === "githubCommitAuthor"
+    );
+    const hasInferredPublicSignal = evidence.some((e) => e.contribution >= 0.25);
+
+    const cli = cliSample.available
+      ? await tryCheckIfEmailExistsCli(address)
+      : { available: false };
     let status: EmailStatus = "unknown";
 
     if (cli.available) {
@@ -550,47 +871,67 @@ export async function runEmailDiscoveryPipeline(
       });
       status = cli.status ?? "unknown";
     } else {
-      const smtp = await smtpRcptProbe(mxHost, target.domain, address);
-      if (smtp === "accepted") {
+      const probe = smtpProbeResults.get(address);
+      const outcome = probe?.outcome ?? "blocked_or_timeout";
+      if (outcome === "accepted") {
         if (catchAll) {
           evidence.push({
             source: mxHost,
             method: "smtpCatchAll",
-            detail: `MX accepted RCPT TO, but domain ${target.domain} is catch-all`,
-            contribution: 0.1,
+            detail: `MX accepted RCPT TO (${probe?.reply ?? "250"}), but domain ${target.domain} is catch-all`,
+            contribution: hasDirectPublicSource ? 0.25 : 0.1,
           });
-          status = "risky";
+          status = hasDirectPublicSource ? "verified" : "risky";
         } else {
           evidence.push({
             source: mxHost,
             method: "smtpRcpt",
-            detail: `MX ${mxHost} accepted RCPT TO on non-catch-all domain`,
+            detail: `MX ${mxHost} accepted RCPT TO on non-catch-all domain (${probe?.reply ?? "250"})`,
             contribution: 0.4,
           });
           status = "verified";
         }
-      } else if (smtp === "rejected") {
+      } else if (outcome === "user_rejected") {
         evidence.push({
           source: mxHost,
           method: "smtpRcpt",
-          detail: `MX ${mxHost} rejected RCPT TO (5xx)`,
+          detail: `MX ${mxHost} rejected mailbox (${probe?.reply ?? "5xx"})`,
           contribution: -0.3,
         });
         status = "unknown";
+      } else if (outcome === "policy_blocked") {
+        evidence.push({
+          source: mxHost,
+          method: "smtpPolicyBlocked",
+          detail: `SMTP probe blocked by recipient MX policy (${probe?.reply ?? "5.7.1"}); fell back to public-source/MX signals`,
+          contribution: 0,
+        });
+        status = hasDirectPublicSource
+          ? "verified"
+          : hasInferredPublicSignal
+            ? "risky"
+            : "unknown";
       } else {
         evidence.push({
           source: mxHost,
           method: "smtpRcpt",
           detail:
+            probe?.reply ||
             "SMTP port 25 probe blocked or timed out (common on residential networks)",
           contribution: 0,
         });
-        const hasPublicSignal = evidence.some((e) => e.contribution >= 0.25);
-        status = hasPublicSignal ? "risky" : "unknown";
+        status = hasDirectPublicSource
+          ? "verified"
+          : hasInferredPublicSignal
+            ? "risky"
+            : "unknown";
       }
     }
 
-    const total = clamp01(evidence.reduce((acc, e) => acc + e.contribution, 0));
+    let total = clamp01(evidence.reduce((acc, e) => acc + e.contribution, 0));
+    if (status === "risky") {
+      total = Math.min(total, 0.5);
+    }
     scoredCandidates.push({
       address,
       status,
@@ -600,15 +941,20 @@ export async function runEmailDiscoveryPipeline(
   }
 
   scoredCandidates.sort((a, b) => b.confidenceScore - a.confidenceScore);
-  const top = scoredCandidates[0] ?? null;
+  const top =
+    scoredCandidates.find((c) => c.confidenceScore > 0) ??
+    scoredCandidates[0] ??
+    null;
+  const bestAddress =
+    top && top.confidenceScore > 0 ? top.address : null;
 
   return {
     founderId: target.founderId,
     founderName: target.founderName,
     domain: target.domain,
-    bestAddress: top?.address ?? null,
-    status: top?.status ?? "unknown",
-    confidenceScore: top?.confidenceScore ?? 0,
+    bestAddress,
+    status: bestAddress ? top!.status : "unknown",
+    confidenceScore: bestAddress ? top!.confidenceScore : 0,
     evidence: top?.evidence ?? [],
     checkedAt: new Date().toISOString(),
     candidates: scoredCandidates,

@@ -16,6 +16,7 @@ import {
   formatFounderTitle,
   formatMissingFieldLabel,
   formatStartupCities,
+  formatStartupStage,
 } from "@/lib/format";
 import { scoreFounderMatch } from "@/lib/matching";
 import type { Founder, Startup, UserProfile } from "@/lib/schemas";
@@ -144,7 +145,7 @@ export function FounderProfileClient({
                 {startup.name}
               </span>{" "}
               <span className="ml-1 font-mono-meta text-xs text-slate-400">
-                ({startup.domain})
+                ({startup.domain || "domain unlisted"})
               </span>
             </p>
           </div>
@@ -245,7 +246,7 @@ export function FounderProfileClient({
                 Company Overview — {startup.name}
               </h2>
               <span className="rounded-full border border-slate-200 bg-white/80 px-3 py-0.5 font-mono-meta text-[11px] text-slate-600">
-                {startup.sector} • {startup.stage}
+                {startup.sector} • {formatStartupStage(startup.stage)}
               </span>
             </div>
             <p className="mt-2.5 text-sm leading-relaxed text-slate-900">
@@ -272,7 +273,7 @@ export function FounderProfileClient({
               <div>
                 <dt className="eyebrow text-slate-400">Stage</dt>
                 <dd className="mt-1 font-mono-meta text-sm font-medium text-slate-900">
-                  {startup.stage}
+                  {formatStartupStage(startup.stage)}
                 </dd>
               </div>
             </dl>
@@ -376,9 +377,15 @@ export function FounderProfileClient({
             </div>
 
             <div className="mt-4 rounded-xl border border-slate-200/80 bg-white/75 p-4">
-              <div className="eyebrow text-slate-400">Business Address</div>
+              <div className="eyebrow text-slate-400">
+                {founder.emailStatus === "verified"
+                  ? "Verified Business Address"
+                  : founder.emailStatus === "risky"
+                    ? "Candidate Address (Unverified — Catch-all / Policy-Blocked)"
+                    : "Business Address"}
+              </div>
               <div className="mt-1 font-mono-meta text-sm font-semibold text-slate-950">
-                {founder.email || "No address stored"}
+                {founder.email || "No verified address stored"}
               </div>
               <div className="mt-3 flex items-center justify-between text-xs text-slate-600">
                 <span>Confidence Score</span>

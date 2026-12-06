@@ -10,6 +10,7 @@ export const StartupStageEnum = z.enum([
   "seriesB",
   "seriesC+",
   "growth",
+  "unknown",
 ]);
 export type StartupStage = z.infer<typeof StartupStageEnum>;
 
@@ -96,12 +97,12 @@ export const HttpUrlSchema = z
 export const StartupSchema = z.object({
   id: z.string().trim().min(1, "Startup id is required"),
   name: z.string().trim().min(1, "Startup name is required"),
-  domain: z.string().trim().min(1, "Startup domain is required"),
+  domain: z.string().trim().default(""),
   oneLiner: z.string().trim().min(1, "oneLiner is required"),
   sector: z.string().trim().min(1, "sector is required"),
   stage: StartupStageEnum,
-  city: z.string().trim().min(1, "city is required"),
-  primaryCity: z.string().trim().min(1).optional(),
+  city: z.string().trim().default(""),
+  primaryCity: z.string().trim().optional(),
   cities: z.array(z.string().trim().min(1)).default([]),
   foundedYear: z.number().int().min(1990).max(2035).nullable().default(null),
   fundingNote: z.string().trim().nullable().default(null),

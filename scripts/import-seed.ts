@@ -265,10 +265,6 @@ export function importSeedFromCsv(
       rejectRow("Missing required startupId or name");
       return;
     }
-    if (!domain) {
-      rejectRow("Missing required startup domain");
-      return;
-    }
     if (!founderId || !founderName) {
       rejectRow("Missing required founderId or founderName");
       return;
@@ -301,20 +297,21 @@ export function importSeedFromCsv(
       return;
     }
 
-    const rawStage = getField(row, "stage");
-    const stage = normalizeStage(rawStage);
-    if (!stage) {
-      rejectRow(
-        `Unknown stage "${rawStage}" (expected preSeed, seed, seriesA, seriesB, seriesC+, or growth)`
-      );
+    const rawStage = getField(row, "stage").trim();
+    const stage: StartupStage = rawStage
+      ? (normalizeStage(rawStage) ??
+        (() => {
+          rejectRow(
+            `Unknown stage "${rawStage}" (expected preSeed, seed, seriesA, seriesB, seriesC+, or growth)`
+          );
+          return "unknown" as StartupStage;
+        })())
+      : "unknown";
+    if (rawStage && !normalizeStage(rawStage)) {
       return;
     }
 
     const { cities, primaryCity } = splitCities(getField(row, "city"));
-    if (cities.length === 0 || !primaryCity) {
-      rejectRow("Missing required startup city");
-      return;
-    }
 
     const rawYear = getField(row, "foundedYear", "founded_year").trim();
     let foundedYear: number | null = null;
@@ -537,6 +534,7 @@ if (require.main === module) {
 
   const defaultCandidates = [
     path.resolve("data/seed.csv"),
+    path.resolve("data/startups_seed_verified_v2.csv"),
     path.resolve("data/startups_seed_verified.csv"),
     path.resolve("data/seed.sample.csv"),
   ];

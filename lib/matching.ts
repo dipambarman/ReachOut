@@ -294,6 +294,7 @@ function scoreStage(
   startup: Startup,
   overlapFacts: OverlapFact[]
 ): number {
+  if (startup.stage === "unknown") return 0;
   if (user.stagePreference.length === 0) return 0;
   if (user.stagePreference.includes("any")) {
     return Math.round(MATCH_WEIGHTS.stage * 0.5);

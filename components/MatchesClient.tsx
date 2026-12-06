@@ -17,6 +17,7 @@ import {
   formatFounderTitle,
   formatMissingFieldLabel,
   formatStartupCities,
+  formatStartupStage,
 } from "@/lib/format";
 import { rankFoundersForUser } from "@/lib/matching";
 import type { Founder, Startup, UserProfile } from "@/lib/schemas";
@@ -357,7 +358,7 @@ export function MatchesClient({
                       </span>
                     </div>
                     <div className="mt-1 font-mono-meta text-[11px] text-slate-400">
-                      {startup.sector} • {startup.stage} •{" "}
+                      {startup.sector} • {formatStartupStage(startup.stage)} •{" "}
                       {formatStartupCities(startup)}
                     </div>
                     {founder.profileCompleteness === "partial" &&

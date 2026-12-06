@@ -111,7 +111,7 @@ function getAllowedCorpus(
   add(startup.city);
   add(startup.primaryCity);
   startup.cities?.forEach(add);
-  add(startup.stage);
+  if (startup.stage !== "unknown") add(startup.stage);
   add(startup.hiringSignal);
   startup.techStack.forEach(add);
 

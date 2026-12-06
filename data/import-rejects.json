@@ -1,31 +1,71 @@
 {
-  "generatedAt": "2026-12-06T17:56:34.412Z",
-  "sourceCsv": "startups_seed_verified.csv",
-  "rejectedCount": 3,
+  "generatedAt": "2026-12-06T19:40:27.499Z",
+  "sourceCsv": "startups_seed_verified_v2.csv",
+  "rejectedCount": 8,
   "rejected": [
     {
-      "rowNumber": 8,
+      "rowNumber": 17,
+      "startupId": "s_agrani",
+      "founderId": null,
+      "name": "Agrani Labs",
+      "rowStatus": "CANDIDATE_RESEARCH_FOUNDERS",
+      "reason": "CANDIDATE_RESEARCH_FOUNDERS: Funding fact from a news report only. Verify India HQ, find founders and founder sources before using."
+    },
+    {
+      "rowNumber": 18,
+      "startupId": "s_thirdai",
+      "founderId": null,
+      "name": "ThirdAI",
+      "rowStatus": "CANDIDATE_RESEARCH_FOUNDERS",
+      "reason": "CANDIDATE_RESEARCH_FOUNDERS: Funding fact from a news report only. Verify India HQ, find founders and founder sources before using."
+    },
+    {
+      "rowNumber": 19,
+      "startupId": "s_ctruh",
+      "founderId": null,
+      "name": "Ctruh",
+      "rowStatus": "CANDIDATE_RESEARCH_FOUNDERS",
+      "reason": "CANDIDATE_RESEARCH_FOUNDERS: Funding fact from a news report only. Verify India HQ, find founders and founder sources before using."
+    },
+    {
+      "rowNumber": 20,
+      "startupId": "s_pramaana",
+      "founderId": null,
+      "name": "Pramaana Labs",
+      "rowStatus": "CANDIDATE_RESEARCH_FOUNDERS",
+      "reason": "CANDIDATE_RESEARCH_FOUNDERS: Funding fact from a news report only. Verify India HQ, find founders and founder sources before using."
+    },
+    {
+      "rowNumber": 21,
+      "startupId": "s_byteask",
+      "founderId": null,
+      "name": "ByteAsk",
+      "rowStatus": "CANDIDATE_RESEARCH_FOUNDERS",
+      "reason": "CANDIDATE_RESEARCH_FOUNDERS: Funding fact from a news report only. Verify India HQ, find founders and founder sources before using."
+    },
+    {
+      "rowNumber": 22,
       "startupId": "s_mistEO",
       "founderId": null,
       "name": "mistEO",
       "rowStatus": "CANDIDATE_RESEARCH_FOUNDERS",
-      "reason": "CANDIDATE_RESEARCH_FOUNDERS: Funding fact from Inc42 weekly roundup only. Verify HQ is India, find founders, and add founder sources before using."
+      "reason": "CANDIDATE_RESEARCH_FOUNDERS: Funding fact from a news report only. Verify India HQ, find founders and founder sources before using."
     },
     {
-      "rowNumber": 9,
+      "rowNumber": 23,
       "startupId": "s_nusynth",
       "founderId": null,
       "name": "NuSynth",
       "rowStatus": "CANDIDATE_RESEARCH_FOUNDERS",
-      "reason": "CANDIDATE_RESEARCH_FOUNDERS: Funding fact from Inc42 weekly roundup only. Verify HQ is India, find founders, and add founder sources before using."
+      "reason": "CANDIDATE_RESEARCH_FOUNDERS: Funding fact from a news report only. Verify India HQ, find founders and founder sources before using."
     },
     {
-      "rowNumber": 10,
+      "rowNumber": 24,
       "startupId": "s_lakshya",
       "founderId": null,
       "name": "Lakshya Aerotech",
       "rowStatus": "CANDIDATE_RESEARCH_FOUNDERS",
-      "reason": "CANDIDATE_RESEARCH_FOUNDERS: Funding fact from Inc42 weekly roundup only. Verify HQ is India, find founders, and add founder sources before using."
+      "reason": "CANDIDATE_RESEARCH_FOUNDERS: Funding fact from a news report only. Verify India HQ, find founders and founder sources before using."
     }
   ]
 }

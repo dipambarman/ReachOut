@@ -3,9 +3,11 @@ import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  classifySmtpReply,
   generateEmailPatterns,
   inferPatternFromLocalPart,
   isIgnoredEmail,
+  splitNameParts,
 } from "@/scripts/find-emails";
 import {
   importSeedFromCsv,
@@ -264,18 +266,51 @@ describe("seed import & multi-source email discovery helpers", () => {
           founderSourceUrls: "https://solo.example/founder",
           rowStatus: "PARTIAL",
         }),
+        csvRow({
+          startupId: "s_tattvam",
+          name: "Tattvam AI",
+          oneLiner: "Chip design AI",
+          sector: "Deeptech",
+          startupSourceUrls: "https://tattvam.example/post",
+          founderId: "f_tattvam_1",
+          founderName: "Bragadeesh Suresh Babu",
+          founderCollege: "IIT Madras",
+          emailStatus: "unknown",
+          founderSourceUrls: "https://tattvam.example/post",
+          rowStatus: "VERIFIED_FOUNDER_FACTS",
+        }),
+        csvRow({
+          startupId: "s_tattvam",
+          name: "Tattvam AI",
+          oneLiner: "Chip design AI",
+          sector: "Deeptech",
+          startupSourceUrls: "https://tattvam.example/post",
+          founderId: "f_tattvam_2",
+          founderName: "Lannan Jiang",
+          emailStatus: "unknown",
+          founderSourceUrls: "https://tattvam.example/post",
+          rowStatus: "PARTIAL",
+        }),
       ].join("\n"),
       "utf8"
     );
 
     const result = importSeedFromCsv(csvPath, outPath);
-    // Dedupe check: 2 startups, 3 founders
-    expect(result.bundle.startups).toHaveLength(2);
-    expect(result.bundle.founders).toHaveLength(3);
+    // Dedupe check: 3 startups (Shamrock, SoloCo, Tattvam AI), 5 founders
+    expect(result.bundle.startups).toHaveLength(3);
+    expect(result.bundle.founders).toHaveLength(5);
 
     const m1 = result.bundle.founders.find((f) => f.id === "f_m1");
     const m2 = result.bundle.founders.find((f) => f.id === "f_m2");
     const s1 = result.bundle.founders.find((f) => f.id === "f_s1");
+    const t1 = result.bundle.founders.find((f) => f.id === "f_tattvam_1");
+    const tattvam = result.bundle.startups.find((s) => s.id === "s_tattvam");
+
+    expect(tattvam?.domain).toBe("");
+    expect(tattvam?.stage).toBe("unknown");
+    expect(tattvam?.cities).toEqual([]);
+    expect(t1?.title).toBe("Co-founder");
+    expect(t1?.titleIsFallback).toBe(true);
 
     expect(m1?.title).toBe("Co-founder");
     expect(m1?.titleIsFallback).toBe(true);
@@ -323,6 +358,34 @@ describe("seed import & multi-source email discovery helpers", () => {
     expect(inferPatternFromLocalPart("anita.rao")).toBe("first.last");
     expect(inferPatternFromLocalPart("a.rao")).toBe("f.last");
     expect(isIgnoredEmail("12345+aarav@users.noreply.github.com")).toBe(true);
+    expect(isIgnoredEmail("privacy@clueso.io")).toBe(true);
+    expect(isIgnoredEmail("partnerships@soket.ai")).toBe(true);
+    expect(isIgnoredEmail("anuraag@shamrockus.ai")).toBe(false);
     expect(isIgnoredEmail("aarav@paygrid.example")).toBe(false);
+  });
+
+  it("extracts parenthetical nickname aliases and separates SMTP policy blocks from user rejections", () => {
+    const parsed = splitNameParts("Michael (Mick) Gallagher");
+    expect(parsed.first).toBe("michael");
+    expect(parsed.last).toBe("gallagher");
+    expect(parsed.aliases).toEqual(["mick"]);
+
+    const patterns = generateEmailPatterns("Michael (Mick) Gallagher", "shamrockus.ai");
+    expect(patterns.map((p) => p.address)).toContain("mick@shamrockus.ai");
+    expect(patterns.map((p) => p.address)).toContain("michael@shamrockus.ai");
+
+    expect(
+      classifySmtpReply(
+        550,
+        "550 5.7.1 Service unavailable, Client host [1.2.3.4] blocked using Spamhaus"
+      )
+    ).toBe("policy_blocked");
+    expect(
+      classifySmtpReply(
+        550,
+        "550 5.1.1 https://support.google.com/mail/?p=NoSuchUser - gsmtp"
+      )
+    ).toBe("user_rejected");
+    expect(classifySmtpReply(250, "250 2.1.5 OK - gsmtp")).toBe("accepted");
   });
 });
