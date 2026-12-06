@@ -14,7 +14,7 @@ const PRIMARY_NAV = [
   { href: "/", label: "Profile" },
   { href: "/matches", label: "Matches" },
   { href: "/tracker", label: "Tracker" },
-  { href: "/about", label: "Platform" },
+  { href: "/about", label: "How It Works" },
 ];
 
 const WORKFLOW_STEPS = [
@@ -26,12 +26,10 @@ const WORKFLOW_STEPS = [
 ];
 
 export function NavShell({
-  appMode,
-  modeLabel,
   children,
 }: {
-  appMode: AppMode;
-  modeLabel: string;
+  appMode?: AppMode;
+  modeLabel?: string;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -130,24 +128,19 @@ export function NavShell({
             })}
           </nav>
 
-          <Link
-            href="/about"
-            className="hidden items-center gap-2 rounded-full border border-slate-200/80 bg-white/80 px-3 py-1.5 font-mono-meta text-[11px] font-medium text-slate-700 shadow-2xs backdrop-blur-md transition-all hover:border-emerald-600/40 hover:text-slate-950 md:inline-flex"
-          >
-            <span
-              className={`h-2 w-2 rounded-full ${
-                appMode === "hosted"
-                  ? "bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.7)]"
-                  : "bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.7)]"
-              }`}
-            />
-            {appMode === "hosted" ? "Hosted Mode" : "Full Mode"}
-          </Link>
+          <div className="hidden items-center gap-2.5 md:flex">
+            <Link
+              href="/matches"
+              className="rounded-xl bg-[#0F3D2E] px-4 py-2 text-xs font-semibold text-white shadow-xs transition-all hover:bg-[#14533F] hover:shadow-sm"
+            >
+              Find Founders →
+            </Link>
+          </div>
         </div>
 
         {/* Complete 5-step pipeline bar */}
         {activeStepIndex >= 0 && (
-          <div className="border-t border-slate-200/60 bg-slate-50/50">
+          <div className="border-t border-slate-200/60 bg-slate-50/60">
             <div className="mx-auto flex max-w-6xl items-center gap-2 overflow-x-auto px-4 py-2 sm:px-6">
               {WORKFLOW_STEPS.map((s, idx) => {
                 const isCurrent = idx === activeStepIndex;
@@ -174,14 +167,14 @@ export function NavShell({
                     {href ? (
                       <Link href={href} className={`${pillClass} hover:opacity-85`}>
                         <span className="font-mono-meta text-[10px] opacity-80">
-                          0{s.step}
+                          {isPast ? "✓" : `0${s.step}`}
                         </span>
                         <span>{s.label}</span>
                       </Link>
                     ) : (
                       <span className={pillClass}>
                         <span className="font-mono-meta text-[10px] opacity-80">
-                          0{s.step}
+                          {isPast ? "✓" : `0${s.step}`}
                         </span>
                         <span>{s.label}</span>
                       </span>
@@ -206,37 +199,16 @@ export function NavShell({
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2.5">
               <p className="font-semibold text-slate-900">
-                Outreach Compliance &amp; Runtime Mode
+                Reachout • Privacy-First Founder Outreach
               </p>
-
-              <div className="group relative inline-block">
-                <span
-                  tabIndex={0}
-                  className={`cursor-help rounded-full border px-2.5 py-0.5 font-mono-meta text-[11px] font-medium ${
-                    appMode === "hosted"
-                      ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-900"
-                      : "border-amber-500/30 bg-amber-500/10 text-amber-900"
-                  }`}
-                >
-                  {modeLabel}
-                </span>
-                <div className="pointer-events-none invisible absolute bottom-full left-0 z-30 mb-2 w-72 rounded-xl border border-slate-200 bg-white/95 p-3.5 text-xs leading-relaxed text-slate-600 opacity-0 shadow-xl backdrop-blur-xl transition-all duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
-                  <p className="font-semibold text-slate-900">
-                    Hosted vs. Full Mode
-                  </p>
-                  <p className="mt-1">
-                    <strong>Hosted</strong> runs zero-secret on Vercel with
-                    TemplateProvider, browser pdf.js, and Ethereal test inbox.{" "}
-                    <strong>Full</strong> runs locally via Docker Compose with
-                    Ollama and Mailpit.
-                  </p>
-                </div>
-              </div>
+              <span className="rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-0.5 font-mono-meta text-[10px] font-medium text-emerald-900">
+                Test Sandbox Active
+              </span>
             </div>
 
-            <p>
-              Public business contact data only • Source &amp; verification
-              method stored per address • LinkedIn URLs are outbound links only.
+            <p className="text-slate-500">
+              CVs are parsed locally in your browser • Public business contact
+              data only • Outbound sends locked to preview inboxes.
             </p>
           </div>
 

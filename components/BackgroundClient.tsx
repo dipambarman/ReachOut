@@ -921,8 +921,8 @@ export function BackgroundClient({ appMode }: { appMode: AppMode }) {
           </div>
         </form>
 
-        {/* Right: Glassmorphic CV Extractor + Readiness Meter */}
-        <aside className="space-y-6 lg:col-span-4">
+        {/* Right: Sticky CV Extractor + Quality Meter */}
+        <aside className="space-y-6 lg:sticky lg:top-24 lg:col-span-4 lg:self-start">
           <section className="surface-card p-6">
             <div className="flex items-center justify-between">
               <h2 className="text-base font-semibold text-slate-950">

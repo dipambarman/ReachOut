@@ -300,8 +300,10 @@ export function OutreachReviewClient({
           <div className="mt-1.5 flex flex-wrap items-center gap-2 font-mono-meta text-xs text-slate-500">
             <span>{startup.name}</span>
             <span>•</span>
-            <span className="rounded-full border border-slate-200 bg-white/80 px-2.5 py-0.5 text-slate-800">
-              engine: {providerUsed}
+            <span className="rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-900">
+              {providerUsed === "ollama"
+                ? "AI-Assisted • Claims-Checked"
+                : "Claims-Checked Draft"}
             </span>
             <IncompleteProfileBadge founder={founder} />
             <UnverifiedTitleBadge show={founder.titleIsFallback} />
@@ -485,18 +487,16 @@ export function OutreachReviewClient({
           <section className="surface-card p-6">
             <div className="flex items-center justify-between gap-2">
               <h2 className="text-base font-semibold text-slate-950">
-                {appMode === "hosted"
-                  ? "Hosted Test Send (Ethereal Inbox)"
-                  : "Full-Mode Test Send (Mailpit / SMTP)"}
+                Safe Test Delivery
               </h2>
               <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 font-mono-meta text-[10px] font-semibold text-emerald-900">
-                SEND GUARD ACTIVE
+                SANDBOX LOCKED
               </span>
             </div>
             <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
               {appMode === "hosted"
-                ? "Recipient is strictly locked to the runtime Ethereal test inbox (rate-limited to 5 sends/hour/IP). Real founders are never emailed."
-                : "Recipient must match TEST_RECIPIENT in .env (delivered to local Mailpit)."}
+                ? "Recipient is locked to a disposable Ethereal preview inbox so you can inspect test delivery safely without ever emailing a founder."
+                : "Recipient is locked to your configured local test inbox (Mailpit) so real founders are never contacted."}
             </p>
 
             {testEnvStatus && !testEnvStatus.testEmailConfigured && (
