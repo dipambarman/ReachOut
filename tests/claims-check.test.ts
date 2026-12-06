@@ -74,19 +74,30 @@ const overlaps: OverlapFact[] = [
 ];
 
 describe("claims check and email generation", () => {
-  it("generates an email under 120 words with 2 subjects and zero unsupported claims", async () => {
-    const draft = await generateVerifiedOutreachDraft({
+  it("generates an email under 120 words with 2 subjects and zero unsupported claims across all tones", async () => {
+    for (const tone of ["concise", "warm", "direct"] as const) {
+      const draft = await generateVerifiedOutreachDraft({
+        user,
+        founder,
+        startup,
+        tone,
+        providerOverride: "template",
+      });
+
+      expect(draft.subjects).toHaveLength(2);
+      expect(draft.wordCount).toBeLessThan(120);
+      expect(draft.hasUnsupportedClaims).toBe(false);
+      expect(draft.claimsMap.every((c) => c.supportedBy !== null)).toBe(true);
+    }
+
+    const poisoned = runClaimsCheck(
+      "Hi Aarav, I hope your week is going well at Google.",
       user,
       founder,
       startup,
-      tone: "concise",
-      providerOverride: "template",
-    });
-
-    expect(draft.subjects).toHaveLength(2);
-    expect(draft.wordCount).toBeLessThan(120);
-    expect(draft.hasUnsupportedClaims).toBe(false);
-    expect(draft.claimsMap.every((c) => c.supportedBy !== null)).toBe(true);
+      overlaps
+    );
+    expect(poisoned[0].supportedBy).toBeNull();
   });
 
   it("flags fabricated contacts, unverified years, wrong titles, and unstored companies", () => {

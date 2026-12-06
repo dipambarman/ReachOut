@@ -180,4 +180,20 @@ describe("section-aware CV parser", () => {
     expect(report.sections.find((s) => s.label === "Experience")?.status).toBe("REVIEW");
     expect(report.pct).toBeLessThan(100);
   });
+
+  it("ignores PDF horizontal divider rules and keeps unbulleted activity descriptions attached", () => {
+    const resume = [
+      "Dipam Barman",
+      "Guwahati, India",
+      "LEADERSHIP & ACTIVITIES",
+      "--------------------------------------------------",
+      "Student Coordinator — HackDays, Gauhati University 2025",
+      "Coordinated onboarding, scheduling and real-time issue resolution for a departmental hackathon with 100+ participants.",
+    ].join("\n");
+
+    const parsed = parseCvTextDeterministic(resume);
+    expect(parsed.activities).toHaveLength(1);
+    expect(parsed.activities?.[0]?.title).toBe("Student Coordinator");
+    expect(parsed.activities?.[0]?.description).toContain("Coordinated onboarding");
+  });
 });

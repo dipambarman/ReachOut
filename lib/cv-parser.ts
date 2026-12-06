@@ -80,10 +80,13 @@ const HEADING_ALIASES: { section: SectionName; label: string }[] = [
   { section: "skills", label: "Tools & Technologies" },
   { section: "activities", label: "Positions of Responsibility" },
   { section: "activities", label: "Leadership" },
+  { section: "activities", label: "Leadership & Activities" },
+  { section: "activities", label: "Leadership and Activities" },
   { section: "activities", label: "Extracurricular" },
   { section: "activities", label: "Extracurricular Activities" },
   { section: "activities", label: "Activities" },
   { section: "activities", label: "Clubs & Leadership" },
+  { section: "activities", label: "Clubs & Activities" },
   { section: "achievements", label: "Achievements" },
   { section: "achievements", label: "Awards" },
   { section: "achievements", label: "Honors & Awards" },
@@ -912,7 +915,13 @@ function extractActivities(
     const line = item.text.trim();
     if (!line) continue;
 
-    if (BULLET_LINE_REGEX.test(line) || /^[a-z]/.test(line)) {
+    const isSentenceContinuation =
+      current !== null &&
+      !/\b(19\d{2}|20\d{2})\b/.test(line) &&
+      !/[—–|]/.test(line) &&
+      (line.split(/\s+/).length >= 8 || /[.!?]$/.test(line));
+
+    if (BULLET_LINE_REGEX.test(line) || /^[a-z]/.test(line) || isSentenceContinuation) {
       if (current) {
         const clean = line.replace(BULLET_LINE_REGEX, "").trim();
         current.description = current.description
@@ -999,7 +1008,7 @@ export function parseCvWithDiagnostics(text: string): ParsedCvDiagnostics {
   const lines = text
     .split(/\r?\n/)
     .map((l) => l.trim())
-    .filter(Boolean);
+    .filter((l) => Boolean(l) && !/^[\s\-_=─━~·*|.]{3,}$/.test(l));
 
   const { buckets, spans } = splitIntoSections(lines);
   const cityResult = extractCity(buckets.header);

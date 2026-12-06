@@ -44,7 +44,15 @@ export function BackgroundClient({ appMode }: { appMode: AppMode }) {
   useEffect(() => {
     void loadProfileFromDb().then((existing) => {
       if (existing) {
-        setProfile(existing);
+        const isDivider = (val: string) => /^[\s\-_=─━~·*|.]{3,}$/.test(val.trim());
+        const cleanedActivities = (existing.activities ?? []).filter(
+          (a) => !isDivider(a.title)
+        );
+        setProfile({
+          ...existing,
+          projects: existing.projects ?? [],
+          activities: cleanedActivities,
+        });
         setSkillsInput(existing.skills.join(", "));
         setInterestsInput(existing.interests.join(", "));
       }
@@ -203,6 +211,12 @@ export function BackgroundClient({ appMode }: { appMode: AppMode }) {
         (ed) => ed.college.trim() || ed.degree.trim()
       ),
       roles: profile.roles.filter((r) => r.company.trim() || r.title.trim()),
+      projects: (profile.projects ?? []).filter(
+        (p) => p.name.trim() || p.description.trim() || p.stack.length > 0
+      ),
+      activities: (profile.activities ?? []).filter(
+        (a) => a.title.trim() || a.organization.trim() || a.description.trim()
+      ),
     };
 
     try {
@@ -448,7 +462,14 @@ export function BackgroundClient({ appMode }: { appMode: AppMode }) {
                     ...profile,
                     roles: [
                       ...profile.roles,
-                      { company: "", title: "", sector: "", years: null },
+                      {
+                        company: "",
+                        title: "",
+                        sector: "",
+                        years: null,
+                        start: null,
+                        end: null,
+                      },
                     ],
                   })
                 }
@@ -460,75 +481,126 @@ export function BackgroundClient({ appMode }: { appMode: AppMode }) {
             <div className="mt-3 space-y-2.5">
               {(profile.roles.length
                 ? profile.roles
-                : [{ company: "", title: "", sector: "", years: null }]
+                : [
+                    {
+                      company: "",
+                      title: "",
+                      sector: "",
+                      years: null,
+                      start: null,
+                      end: null,
+                    },
+                  ]
               ).map((role, idx) => {
                 const roleLow = role.confidence === "low" || !role.company.trim();
+                const updateRole = (patch: Partial<UserProfile["roles"][number]>) => {
+                  const base = profile.roles.length
+                    ? [...profile.roles]
+                    : [
+                        {
+                          company: "",
+                          title: "",
+                          sector: "",
+                          years: null,
+                          start: null,
+                          end: null,
+                        },
+                      ];
+                  base[idx] = { ...base[idx], ...patch };
+                  setProfile({ ...profile, roles: base });
+                };
                 return (
-                  <div key={idx} className="group relative flex items-center gap-2">
-                    <div className="grid flex-1 gap-2 sm:grid-cols-4">
+                  <div
+                    key={idx}
+                    className="group relative rounded-xl border border-slate-200/70 bg-white/45 p-2.5"
+                  >
+                    <div className="flex items-center gap-2">
+                      <div className="grid flex-1 gap-2 sm:grid-cols-4">
+                        <input
+                          type="text"
+                          value={role.company}
+                          onChange={(e) =>
+                            updateRole({
+                              company: e.target.value,
+                              confidence: e.target.value.trim() ? "high" : "low",
+                            })
+                          }
+                          placeholder="Company"
+                          className={`rounded-xl border px-3 py-2 text-sm focus:border-emerald-700 focus:bg-white focus:outline-none ${
+                            roleLow
+                              ? "border-amber-400/90 bg-amber-50/60"
+                              : "border-slate-200/90 bg-white/75"
+                          }`}
+                        />
+                        <input
+                          type="text"
+                          value={role.title}
+                          onChange={(e) => updateRole({ title: e.target.value })}
+                          placeholder="Role / Title"
+                          className={`rounded-xl border px-3 py-2 text-sm focus:border-emerald-700 focus:bg-white focus:outline-none ${
+                            !role.title.trim()
+                              ? "border-amber-400/90 bg-amber-50/60"
+                              : "border-slate-200/90 bg-white/75"
+                          }`}
+                        />
+                        <input
+                          type="text"
+                          value={role.sector}
+                          onChange={(e) => updateRole({ sector: e.target.value })}
+                          placeholder="Sector"
+                          className="rounded-xl border border-slate-200/90 bg-white/75 px-3 py-2 text-sm focus:border-emerald-700 focus:bg-white focus:outline-none"
+                        />
+                        <input
+                          type="number"
+                          step="0.1"
+                          value={role.years ?? ""}
+                          onChange={(e) =>
+                            updateRole({
+                              years: e.target.value ? Number(e.target.value) : null,
+                            })
+                          }
+                          placeholder="Years"
+                          className={`rounded-xl border px-3 py-2 text-sm focus:border-emerald-700 focus:bg-white focus:outline-none ${
+                            role.years === null
+                              ? "border-amber-400/90 bg-amber-50/60"
+                              : "border-slate-200/90 bg-white/75"
+                          }`}
+                        />
+                      </div>
+                      {profile.roles.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setProfile({
+                              ...profile,
+                              roles: profile.roles.filter((_, i) => i !== idx),
+                            })
+                          }
+                          aria-label="Remove role row"
+                          className="rounded-lg px-2 py-1.5 text-sm text-slate-400 hover:bg-rose-50 hover:text-rose-700"
+                        >
+                          ×
+                        </button>
+                      )}
+                    </div>
+                    <div className="mt-2 grid gap-2 sm:grid-cols-2">
                       <input
                         type="text"
-                        value={role.company}
-                        onChange={(e) => {
-                          const next = [...profile.roles];
-                          next[idx] = {
-                            ...role,
-                            company: e.target.value,
-                            confidence: e.target.value.trim() ? "high" : "low",
-                          };
-                          setProfile({ ...profile, roles: next });
-                        }}
-                        placeholder="Company"
-                        className={`rounded-xl border px-3 py-2 text-sm focus:border-emerald-700 focus:bg-white focus:outline-none ${
-                          roleLow
-                            ? "border-amber-400/90 bg-amber-50/60"
-                            : "border-slate-200/90 bg-white/75"
-                        }`}
+                        value={role.start ?? ""}
+                        onChange={(e) =>
+                          updateRole({ start: e.target.value || null })
+                        }
+                        placeholder="Start (e.g. Feb 2026)"
+                        className="rounded-xl border border-slate-200/80 bg-white/65 px-3 py-1.5 text-xs focus:border-emerald-700 focus:bg-white focus:outline-none"
                       />
                       <input
                         type="text"
-                        value={role.title}
-                        onChange={(e) => {
-                          const next = [...profile.roles];
-                          next[idx] = { ...role, title: e.target.value };
-                          setProfile({ ...profile, roles: next });
-                        }}
-                        placeholder="Role / Title"
-                        className={`rounded-xl border px-3 py-2 text-sm focus:border-emerald-700 focus:bg-white focus:outline-none ${
-                          !role.title.trim()
-                            ? "border-amber-400/90 bg-amber-50/60"
-                            : "border-slate-200/90 bg-white/75"
-                        }`}
-                      />
-                      <input
-                        type="text"
-                        value={role.sector}
-                        onChange={(e) => {
-                          const next = [...profile.roles];
-                          next[idx] = { ...role, sector: e.target.value };
-                          setProfile({ ...profile, roles: next });
-                        }}
-                        placeholder="Sector"
-                        className="rounded-xl border border-slate-200/90 bg-white/75 px-3 py-2 text-sm focus:border-emerald-700 focus:bg-white focus:outline-none"
-                      />
-                      <input
-                        type="number"
-                        step="0.1"
-                        value={role.years ?? ""}
-                        onChange={(e) => {
-                          const next = [...profile.roles];
-                          next[idx] = {
-                            ...role,
-                            years: e.target.value ? Number(e.target.value) : null,
-                          };
-                          setProfile({ ...profile, roles: next });
-                        }}
-                        placeholder="Years"
-                        className={`rounded-xl border px-3 py-2 text-sm focus:border-emerald-700 focus:bg-white focus:outline-none ${
-                          role.years === null
-                            ? "border-amber-400/90 bg-amber-50/60"
-                            : "border-slate-200/90 bg-white/75"
-                        }`}
+                        value={role.end ?? ""}
+                        onChange={(e) =>
+                          updateRole({ end: e.target.value || null })
+                        }
+                        placeholder="End (e.g. Mar 2026 or Present)"
+                        className="rounded-xl border border-slate-200/80 bg-white/65 px-3 py-1.5 text-xs focus:border-emerald-700 focus:bg-white focus:outline-none"
                       />
                     </div>
                     {role.sourceSnippet && (
@@ -539,83 +611,209 @@ export function BackgroundClient({ appMode }: { appMode: AppMode }) {
                         <span className="mt-0.5 block">{role.sourceSnippet}</span>
                       </div>
                     )}
-                    {profile.roles.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setProfile({
-                            ...profile,
-                            roles: profile.roles.filter((_, i) => i !== idx),
-                          })
-                        }
-                        aria-label="Remove role row"
-                        className="rounded-lg px-2 py-1.5 text-sm text-slate-400 hover:bg-rose-50 hover:text-rose-700"
-                      >
-                        ×
-                      </button>
-                    )}
                   </div>
                 );
               })}
             </div>
           </div>
 
-          {/* Projects & Leadership (kept separate from Work & Education) */}
-          {((profile.projects?.length ?? 0) > 0 ||
-            (profile.activities?.length ?? 0) > 0) && (
-            <div className="grid gap-4 border-t border-slate-200/70 pt-5 sm:grid-cols-2">
-              {(profile.projects?.length ?? 0) > 0 && (
-                <div>
-                  <h3 className="eyebrow text-slate-500">
-                    Extracted Projects ({profile.projects?.length})
-                  </h3>
-                  <ul className="mt-2 space-y-1.5 text-xs">
-                    {profile.projects?.map((proj, idx) => (
-                      <li
-                        key={idx}
-                        title={proj.sourceSnippet}
-                        className="rounded-xl border border-slate-200/80 bg-white/70 px-3 py-2 text-slate-800"
-                      >
-                        <div className="font-semibold text-slate-950">
-                          {proj.name}
-                        </div>
-                        {proj.stack.length > 0 && (
-                          <div className="mt-0.5 font-mono-meta text-[10px] text-slate-500">
-                            {proj.stack.slice(0, 5).join(" · ")}
-                          </div>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {(profile.activities?.length ?? 0) > 0 && (
-                <div>
-                  <h3 className="eyebrow text-slate-500">
-                    Leadership &amp; Activities ({profile.activities?.length})
-                  </h3>
-                  <ul className="mt-2 space-y-1.5 text-xs">
-                    {profile.activities?.map((act, idx) => (
-                      <li
-                        key={idx}
-                        title={act.sourceSnippet}
-                        className="rounded-xl border border-slate-200/80 bg-white/70 px-3 py-2 text-slate-800"
-                      >
-                        <div className="font-semibold text-slate-950">
-                          {act.title}
-                        </div>
-                        <div className="mt-0.5 text-slate-600">
-                          {act.organization}
-                          {act.year ? ` (${act.year})` : ""}
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
+          {/* Projects (Editable, kept separate from Work & Education) */}
+          <div className="border-t border-slate-200/70 pt-5">
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-semibold text-slate-950">
+                Projects ({profile.projects?.length ?? 0})
+              </h2>
+              <button
+                type="button"
+                onClick={() =>
+                  setProfile({
+                    ...profile,
+                    projects: [
+                      ...(profile.projects ?? []),
+                      { name: "", stack: [], description: "", url: "" },
+                    ],
+                  })
+                }
+                className="font-mono-meta text-xs font-medium text-emerald-800 hover:underline"
+              >
+                + Add project
+              </button>
             </div>
-          )}
+            {(profile.projects?.length ?? 0) === 0 ? (
+              <p className="mt-2 text-xs text-slate-500">
+                No projects listed yet. Click &ldquo;+ Add project&rdquo; or parse your CV.
+              </p>
+            ) : (
+              <div className="mt-3 space-y-2.5">
+                {(profile.projects ?? []).map((proj, idx) => {
+                  const updateProj = (
+                    patch: Partial<NonNullable<UserProfile["projects"]>[number]>
+                  ) => {
+                    const next = [...(profile.projects ?? [])];
+                    next[idx] = { ...next[idx], ...patch };
+                    setProfile({ ...profile, projects: next });
+                  };
+                  return (
+                    <div
+                      key={idx}
+                      className="rounded-xl border border-slate-200/80 bg-white/55 p-3"
+                    >
+                      <div className="flex items-center gap-2">
+                        <div className="grid flex-1 gap-2 sm:grid-cols-3">
+                          <input
+                            type="text"
+                            value={proj.name}
+                            onChange={(e) => updateProj({ name: e.target.value })}
+                            placeholder="Project Name"
+                            className="rounded-xl border border-slate-200/90 bg-white/80 px-3 py-2 text-sm font-medium focus:border-emerald-700 focus:bg-white focus:outline-none"
+                          />
+                          <input
+                            type="text"
+                            value={proj.stack.join(", ")}
+                            onChange={(e) =>
+                              updateProj({ stack: splitCommaList(e.target.value) })
+                            }
+                            placeholder="Stack (comma-separated)"
+                            className="rounded-xl border border-slate-200/90 bg-white/80 px-3 py-2 text-xs focus:border-emerald-700 focus:bg-white focus:outline-none"
+                          />
+                          <input
+                            type="text"
+                            value={proj.url}
+                            onChange={(e) => updateProj({ url: e.target.value })}
+                            placeholder="Repo / Demo URL"
+                            className="rounded-xl border border-slate-200/90 bg-white/80 px-3 py-2 text-xs focus:border-emerald-700 focus:bg-white focus:outline-none"
+                          />
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setProfile({
+                              ...profile,
+                              projects: (profile.projects ?? []).filter(
+                                (_, i) => i !== idx
+                              ),
+                            })
+                          }
+                          aria-label="Remove project"
+                          className="rounded-lg px-2 py-1.5 text-sm text-slate-400 hover:bg-rose-50 hover:text-rose-700"
+                        >
+                          ×
+                        </button>
+                      </div>
+                      <textarea
+                        rows={2}
+                        value={proj.description}
+                        onChange={(e) => updateProj({ description: e.target.value })}
+                        placeholder="Short summary of what you built"
+                        className="mt-2 w-full rounded-xl border border-slate-200/80 bg-white/70 px-3 py-1.5 text-xs focus:border-emerald-700 focus:bg-white focus:outline-none"
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Leadership & Activities (Editable, kept separate from Work & Education) */}
+          <div className="border-t border-slate-200/70 pt-5">
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-semibold text-slate-950">
+                Leadership &amp; Activities ({profile.activities?.length ?? 0})
+              </h2>
+              <button
+                type="button"
+                onClick={() =>
+                  setProfile({
+                    ...profile,
+                    activities: [
+                      ...(profile.activities ?? []),
+                      { title: "", organization: "", year: null, description: "" },
+                    ],
+                  })
+                }
+                className="font-mono-meta text-xs font-medium text-emerald-800 hover:underline"
+              >
+                + Add activity
+              </button>
+            </div>
+            {(profile.activities?.length ?? 0) === 0 ? (
+              <p className="mt-2 text-xs text-slate-500">
+                No activities listed yet. Click &ldquo;+ Add activity&rdquo; or parse your CV.
+              </p>
+            ) : (
+              <div className="mt-3 space-y-2.5">
+                {(profile.activities ?? []).map((act, idx) => {
+                  const updateAct = (
+                    patch: Partial<NonNullable<UserProfile["activities"]>[number]>
+                  ) => {
+                    const next = [...(profile.activities ?? [])];
+                    next[idx] = { ...next[idx], ...patch };
+                    setProfile({ ...profile, activities: next });
+                  };
+                  return (
+                    <div
+                      key={idx}
+                      className="rounded-xl border border-slate-200/80 bg-white/55 p-3"
+                    >
+                      <div className="flex items-center gap-2">
+                        <div className="grid flex-1 gap-2 sm:grid-cols-3">
+                          <input
+                            type="text"
+                            value={act.title}
+                            onChange={(e) => updateAct({ title: e.target.value })}
+                            placeholder="Title / Position"
+                            className="rounded-xl border border-slate-200/90 bg-white/80 px-3 py-2 text-sm font-medium focus:border-emerald-700 focus:bg-white focus:outline-none"
+                          />
+                          <input
+                            type="text"
+                            value={act.organization}
+                            onChange={(e) =>
+                              updateAct({ organization: e.target.value })
+                            }
+                            placeholder="Organization / Event"
+                            className="rounded-xl border border-slate-200/90 bg-white/80 px-3 py-2 text-xs focus:border-emerald-700 focus:bg-white focus:outline-none"
+                          />
+                          <input
+                            type="number"
+                            value={act.year ?? ""}
+                            onChange={(e) =>
+                              updateAct({
+                                year: e.target.value ? Number(e.target.value) : null,
+                              })
+                            }
+                            placeholder="Year"
+                            className="rounded-xl border border-slate-200/90 bg-white/80 px-3 py-2 text-xs focus:border-emerald-700 focus:bg-white focus:outline-none"
+                          />
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setProfile({
+                              ...profile,
+                              activities: (profile.activities ?? []).filter(
+                                (_, i) => i !== idx
+                              ),
+                            })
+                          }
+                          aria-label="Remove activity"
+                          className="rounded-lg px-2 py-1.5 text-sm text-slate-400 hover:bg-rose-50 hover:text-rose-700"
+                        >
+                          ×
+                        </button>
+                      </div>
+                      <textarea
+                        rows={2}
+                        value={act.description}
+                        onChange={(e) => updateAct({ description: e.target.value })}
+                        placeholder="Details / responsibilities"
+                        className="mt-2 w-full rounded-xl border border-slate-200/80 bg-white/70 px-3 py-1.5 text-xs focus:border-emerald-700 focus:bg-white focus:outline-none"
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
 
           {/* Skills & Interests */}
           <div className="grid gap-4 border-t border-slate-200/70 pt-5 sm:grid-cols-2">

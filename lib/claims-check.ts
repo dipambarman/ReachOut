@@ -237,19 +237,31 @@ function isPureGreetingOrSignoff(
   if (/^(best|regards|thanks|cheers|sincerely)[,!.]?$/i.test(clean)) {
     return { kind: "profileField", field: "signoff", value: clean };
   }
+  if (/^looking forward to (hearing from you|connecting)[.!]*$/i.test(clean)) {
+    return { kind: "profileField", field: "signoff", value: clean };
+  }
   const userName = user.name.trim();
   if (userName && normalize(clean) === normalize(userName)) {
     return { kind: "profileField", field: "user.name", value: userName };
   }
   const founderFirst = founder.name.replace(/^\[SAMPLE\]\s*/i, "").split(" ")[0];
+  const politeGreetingTail =
+    "(?:[,!.]\\s*(?:i\\s+)?hope\\s+(?:you(?:'re|’re|\\s+are)\\s+doing\\s+well|your\\s+week\\s+is\\s+(?:going\\s+)?well|all\\s+is\\s+well|this\\s+finds\\s+you\\s+well))?";
   if (
     founderFirst &&
     new RegExp(
-      `^(hi|hello|hey)\\s+${escapeRegExp(founderFirst)}[,!.]?$`,
+      `^(hi|hello|hey|dear)\\s+${escapeRegExp(founderFirst)}${politeGreetingTail}[,!.]?$`,
       "i"
     ).test(clean)
   ) {
     return { kind: "profileField", field: "founder.name", value: founder.name };
+  }
+  if (
+    /^(?:i\s+)?hope\s+(?:you(?:'re|’re|\s+are)\s+doing\s+well|your\s+week\s+is\s+(?:going\s+)?well|all\s+is\s+well)[.!]*$/i.test(
+      clean
+    )
+  ) {
+    return { kind: "profileField", field: "greeting", value: clean };
   }
   return null;
 }
