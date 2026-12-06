@@ -1,0 +1,53 @@
+{
+  "name": "DIPAM BARMAN",
+  "email": "dipambarman3@gmail.com",
+  "city": "Guwahati",
+  "education": [
+    {
+      "college": "Gauhati University Institute of Science & Technology",
+      "degree": "B.Tech, Information Technology",
+      "startYear": null,
+      "endYear": 2026,
+      "gradYear": 2026
+    }
+  ],
+  "roles": [
+    {
+      "company": "HDFC Bank",
+      "title": "Full Stack Developer Intern",
+      "sector": "BFSI",
+      "start": "Feb 2026",
+      "end": "Mar 2026",
+      "years": 0.2
+    }
+  ],
+  "projects": [
+    "EventPulse Enterprise",
+    "Smart Canteen Management System",
+    "DevLoop",
+    "Interactive 3D Developer Portfolio"
+  ],
+  "activities": [
+    {
+      "title": "Student Coordinator",
+      "organization": "HackDays, Gauhati University",
+      "year": 2025
+    }
+  ],
+  "skills": [
+    "JavaScript",
+    "TypeScript",
+    "Python",
+    "PHP",
+    "SQL",
+    "React",
+    "Next.js",
+    "Node.js",
+    "FastAPI",
+    "Tailwind",
+    "PostgreSQL",
+    "Redis",
+    "Docker",
+    "AWS"
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "name": "reachout",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "vitest run",
+    "import-seed": "tsx scripts/import-seed.ts",
+    "find-emails": "tsx scripts/find-emails.ts",
+    "eval-cv": "tsx scripts/eval-cv.ts"
+  },
+  "dependencies": {
+    "fuse.js": "^7.5.0",
+    "idb": "^8.0.4",
+    "next": "^16.5.0",
+    "nodemailer": "^10.6.4",
+    "pdfjs-dist": "^4.10.38",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.0",
+    "@types/node": "^22.14.0",
+    "@types/nodemailer": "^6.4.17",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.0",
+    "tailwindcss": "^4.1.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "vitest": "^3.2.7"
+  }
+}

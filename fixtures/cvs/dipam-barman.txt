@@ -1,0 +1,80 @@
+DIPAM BARMAN
+Full Stack Software Engineer | React · Next.js · Node.js · Python · Laravel | APIs, Databases, Docker &
+CI/CD
+Guwahati, Assam, India | +91 76358 47253 | dipambarman3@gmail.com | linkedin.com/in/dipam-barman |
+github.com/dipambarman | dipambarman.vercel.app
+PROFESSIONAL SUMMARY
+B.Tech Information Technology graduate (Gauhati University, 2026) who builds systems end-to-end — architecture,
+database design, and production-readiness, not just UI. Completed a full-stack internship at HDFC Bank under Jilingni, an
+HDFC Bank – Government of Assam technology initiative, contributing to the design and development of an enterprise
+Employee Recognition & Rewards platform: a Python FastAPI microservices backend, a Next.js frontend, PostgreSQL
+with Redis caching, and OAuth2/OIDC authentication. Independently designed and built EventPulse Enterprise, a
+5-service microservices event-booking platform with Razorpay payments, and a production-grade cross-platform canteen
+management system with real-time order tracking and integrated payments. Strong across the full stack — HTML5,
+CSS3, JavaScript/TypeScript, React, Node.js, Python, PHP — with hands-on Docker, CI/CD, and Git/GitHub workflow
+experience.
+TECHNICAL SKILLS
+Languages: JavaScript (ES6+), TypeScript, Python, PHP, C, C++, SQL, HTML5, CSS3
+Frontend: React.js, Next.js (App Router), React Native (Expo), Three.js (React Three Fiber), Tailwind CSS, Redux,
+Framer Motion/GSAP
+Backend: Node.js/Express, Python (FastAPI), Laravel (PHP), REST API Design, Microservices Architecture, API
+Gateway Patterns
+Databases: PostgreSQL, MySQL, Redis (caching & pub/sub), Prisma ORM, Eloquent ORM, Schema Design &
+Normalization
+Auth & Security: OAuth2/OIDC, JWT (incl. HttpOnly cookies), RBAC, HMAC Request Verification, Audit Logging
+DevOps & Cloud: Docker, Docker Compose, AWS EC2, CI/CD (GitHub Actions, Jenkins), Git/GitHub
+Integrations: Razorpay (Payments & Webhooks), RabbitMQ (Message Queues), Resend/SendGrid (Transactional
+Email), Webhook-Based Messaging, Socket.IO
+Practice: Agile/SDLC, Code Review, System Design & Technical Documentation
+PROFESSIONAL EXPERIENCE
+Full Stack Developer Intern — HDFC Bank, Tech & Digital Division Feb – Mar 2026
+Program: Jilingni (HDFC Bank × Govt. of Assam Technology Initiative) · Guwahati
+• Contributed to the design and development of an enterprise Employee Recognition & Rewards platform, built on a
+Python FastAPI microservices backend (Auth, User, Recognition, Wallet, Reward, Analytics, Notification services)
+with a Next.js frontend.
+• Helped design a concurrency-safe points-ledger (Wallet) service using optimistic locking to prevent race conditions
+on simultaneous point redemptions.
+• Worked with OAuth2/OIDC authentication and JWT-based token validation, with RBAC enforced via token scopes.
+• Contributed to PostgreSQL schema design and a Redis caching layer supporting real-time features and
+asynchronous notification delivery (email/SMTP, webhook-based messaging).
+• Followed structured code review and Agile SDLC practices within a cross-functional engineering team.
+FEATURED PROJECT
+EventPulse Enterprise — Microservices Event Booking & Payments Platform
+
+Stack: React 18 · Node.js/Express · MySQL · RabbitMQ · Resend · Docker Compose · Razorpay ·
+github.com/dipambarman/EventPulse-Enterprise
+• Architected a 5-service microservices system (Auth, Booking, Theme, Payment, Notification) behind a custom API
+Gateway, with each service independently deployable and orchestrated via Docker Compose.
+• Decoupled the Notification service from the request path using RabbitMQ as a message broker — Payment and
+Booking services publish events asynchronously, so a slow email/SMS provider can never block a user-facing
+checkout flow.
+• Integrated Resend for transactional email delivery (booking confirmations, payment receipts), consumed
+asynchronously off the RabbitMQ queue for reliable, retry-safe delivery.
+• Implemented JWT authentication via HttpOnly cookies and RBAC across all services, plus HMAC-verified
+Razorpay payment webhooks to guarantee payment events are genuine before crediting a booking.
+• Built centralized audit logging across every service, giving a single, queryable trail of who did what, when — the
+same pattern used in the HDFC Employee Recognition platform's audit system.
+OTHER PROJECTS
+Smart Canteen Management System — Cross-Platform Mobile App
+Stack: React Native (Expo) · Node.js/Express · PostgreSQL · Prisma ORM · Socket.IO ·
+github.com/dipambarman/smart-canteen-management-system
+• Built a production-grade, cross-platform canteen digitization platform for 3 roles (Student, Vendor, Admin) with
+real-time order tracking via Socket.IO.
+• Implemented a digital wallet with Razorpay integration, tiered “SmartPass” loyalty subscriptions, and
+QR-code-based pickup verification, on a normalized PostgreSQL schema with JWT-based RBAC.
+• Diagnosed and fixed a real concurrency defect through root-cause log analysis, resolving it with a single atomic
+database operation instead of a naive read-then-write.
+DevLoop — Developer Collaboration Platform
+Stack: Laravel 12 (PHP 8.3) · Blade · Tailwind CSS · Alpine.js · MySQL · github.com/dipambarman/devloop
+• Built a GitHub/Linear/Notion-inspired collaboration platform (Kanban boards, markdown notes, code snippets) with
+a clean service-layer architecture — thin controllers, form requests, and authorization policies.
+Interactive 3D Developer Portfolio
+Stack: React 19 · TypeScript · Three.js (R3F) · Tailwind CSS 4 · Framer Motion/GSAP · dipambarman.vercel.app — scroll-driven
+3D case-study site for the projects above.
+EDUCATION
+B.Tech, Information Technology — Gauhati University Institute of Science & Technology Jun 2026
+CGPA: 7.0/10 — Coursework: Data Structures & Algorithms, OOP, Database Management Systems
+LEADERSHIP
+Student Coordinator — HackDays, Gauhati University 2025
+• Managed end-to-end logistics for a 100+ participant hackathon, coordinating onboarding, scheduling, and real-time
+issue resolution.

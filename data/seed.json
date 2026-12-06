@@ -1,0 +1,241 @@
+{
+  "generatedAt": "2026-12-06T17:56:34.414Z",
+  "isSampleData": false,
+  "startups": [
+    {
+      "id": "s_clueso",
+      "name": "Clueso",
+      "domain": "clueso.io",
+      "oneLiner": "Agentic video platform that creates and maintains business videos (product demos, training, onboarding).",
+      "sector": "AI / Enterprise video",
+      "stage": "seriesA",
+      "city": "Bengaluru",
+      "primaryCity": "Bengaluru",
+      "cities": [
+        "Bengaluru",
+        "San Francisco"
+      ],
+      "foundedYear": 2023,
+      "fundingNote": "$10M Series A led by Dharana Capital (Oct 2026); total about $12M; earlier $1.4M seed led by f7 Ventures (Apr 2024); Y Combinator W23.",
+      "techStack": [],
+      "hiringSignal": "3 open roles shortly after Series A (per Seedtable listing, Oct-Dec 2026)",
+      "whyInteresting": "1,000+ business customers; IIT Madras founders; fresh Series A with hiring.",
+      "sourceUrls": [
+        "https://yourstory.com/2026/10/agentic-video-startup-clueso-raises-series-a-funding",
+        "https://thenextweb.com/news/clueso-10m-series-a-video-agents",
+        "https://inc42.com/buzz/clueso-bags-10-mn-to-automate-enterprise-video-creation-with-ai-agents/",
+        "https://news.ventureintelligence.com/private-equity/agentic-video-startup-clueso-raises-$10-m-in-series-a-led-by-dharana-capital"
+      ]
+    },
+    {
+      "id": "s_shamrock",
+      "name": "Shamrock AI",
+      "domain": "shamrockus.ai",
+      "oneLiner": "Agentic assurance platform that helps large enterprises deploy and validate AI agents.",
+      "sector": "AI / Enterprise",
+      "stage": "seed",
+      "city": "Shillong",
+      "primaryCity": "Shillong",
+      "cities": [
+        "Shillong",
+        "Hyderabad",
+        "San Francisco"
+      ],
+      "foundedYear": 2026,
+      "fundingNote": "$5M seed led by Endiya Partners with Capria Ventures (Oct 14, 2026); first institutional round.",
+      "techStack": [],
+      "hiringSignal": "Plans to expand engineering team, 70-80% of staff in India (per StartupFeed)",
+      "whyInteresting": "Early team with Fortune 500 customers; backed by Endiya; building in India.",
+      "sourceUrls": [
+        "https://india.entrepreneur.com/business-news/shamrock-ai-raises-usd-5-mn-seed-round-led-by-endiya-partners",
+        "https://startupfeed.in/shillong-startup-shamrock-ai-5-mn-seed-round/",
+        "https://www.business-standard.com/companies/start-ups/shamrock-ai-raises-5-million-in-seed-funding-led-by-endiya-partners-126101401120_1.html"
+      ]
+    }
+  ],
+  "founders": [
+    {
+      "id": "f_clueso_anand",
+      "startupId": "s_clueso",
+      "name": "Akash Anand",
+      "title": "CEO",
+      "titleIsFallback": false,
+      "college": null,
+      "pastCompanies": [
+        "Desklamp (previous startup by the founders)"
+      ],
+      "bio": "Co-founder and CEO; YC W23 batch.",
+      "linkedinUrl": null,
+      "twitterUrl": null,
+      "email": null,
+      "emailStatus": "unknown",
+      "emailConfidence": 0,
+      "emailEvidence": null,
+      "emailEvidenceItems": [],
+      "lastVerifiedAt": null,
+      "profileCompleteness": "partial",
+      "missingFields": [
+        "founderCollege",
+        "techStack",
+        "linkedinUrl",
+        "twitterUrl",
+        "email"
+      ],
+      "sourceUrls": [
+        "https://siliconangle.com/?p=850311",
+        "https://hackernoon.com/clueso-raises-%2410m-from-dharana-capital-to-build-the-agentic-future-of-video-creation"
+      ]
+    },
+    {
+      "id": "f_clueso_prakash",
+      "startupId": "s_clueso",
+      "name": "Prajwal Prakash",
+      "title": "CTO",
+      "titleIsFallback": false,
+      "college": "IIT Madras",
+      "pastCompanies": [
+        "Desklamp (previous startup by the founders)"
+      ],
+      "bio": "Co-founder and CTO; IIT Madras alumnus.",
+      "linkedinUrl": null,
+      "twitterUrl": null,
+      "email": null,
+      "emailStatus": "unknown",
+      "emailConfidence": 0,
+      "emailEvidence": null,
+      "emailEvidenceItems": [],
+      "lastVerifiedAt": null,
+      "profileCompleteness": "complete",
+      "missingFields": [],
+      "sourceUrls": [
+        "https://hackernoon.com/clueso-raises-%2410m-from-dharana-capital-to-build-the-agentic-future-of-video-creation",
+        "https://thenextweb.com/news/clueso-10m-series-a-video-agents"
+      ]
+    },
+    {
+      "id": "f_clueso_balar",
+      "startupId": "s_clueso",
+      "name": "Neel Balar",
+      "title": "Chief Business Officer",
+      "titleIsFallback": false,
+      "college": "IIT Madras",
+      "pastCompanies": [
+        "Desklamp (previous startup by the founders)"
+      ],
+      "bio": "Co-founder and chief business officer; IIT Madras alumnus.",
+      "linkedinUrl": null,
+      "twitterUrl": null,
+      "email": null,
+      "emailStatus": "unknown",
+      "emailConfidence": 0,
+      "emailEvidence": null,
+      "emailEvidenceItems": [],
+      "lastVerifiedAt": null,
+      "profileCompleteness": "complete",
+      "missingFields": [],
+      "sourceUrls": [
+        "https://hackernoon.com/clueso-raises-%2410m-from-dharana-capital-to-build-the-agentic-future-of-video-creation",
+        "https://thenextweb.com/news/clueso-10m-series-a-video-agents"
+      ]
+    },
+    {
+      "id": "f_sham_addanki",
+      "startupId": "s_shamrock",
+      "name": "Sarat Addanki",
+      "title": "Co-founder",
+      "titleIsFallback": true,
+      "college": null,
+      "pastCompanies": [],
+      "bio": null,
+      "linkedinUrl": null,
+      "twitterUrl": null,
+      "email": null,
+      "emailStatus": "unknown",
+      "emailConfidence": 0,
+      "emailEvidence": null,
+      "emailEvidenceItems": [],
+      "lastVerifiedAt": null,
+      "profileCompleteness": "partial",
+      "missingFields": [
+        "founderTitle",
+        "founderCollege",
+        "founderPastCompanies",
+        "founderBio",
+        "techStack",
+        "linkedinUrl",
+        "twitterUrl",
+        "email"
+      ],
+      "sourceUrls": [
+        "https://app.dealroom.co/companies/shamrock_ai",
+        "https://startupfeed.in/shillong-startup-shamrock-ai-5-mn-seed-round/"
+      ]
+    },
+    {
+      "id": "f_sham_gallagher",
+      "startupId": "s_shamrock",
+      "name": "Michael (Mick) Gallagher",
+      "title": "Co-founder",
+      "titleIsFallback": true,
+      "college": null,
+      "pastCompanies": [],
+      "bio": null,
+      "linkedinUrl": null,
+      "twitterUrl": null,
+      "email": null,
+      "emailStatus": "unknown",
+      "emailConfidence": 0,
+      "emailEvidence": null,
+      "emailEvidenceItems": [],
+      "lastVerifiedAt": null,
+      "profileCompleteness": "partial",
+      "missingFields": [
+        "founderTitle",
+        "founderCollege",
+        "founderPastCompanies",
+        "founderBio",
+        "techStack",
+        "linkedinUrl",
+        "twitterUrl",
+        "email"
+      ],
+      "sourceUrls": [
+        "https://app.dealroom.co/companies/shamrock_ai",
+        "https://startupfeed.in/shillong-startup-shamrock-ai-5-mn-seed-round/"
+      ]
+    },
+    {
+      "id": "f_sham_nallapati",
+      "startupId": "s_shamrock",
+      "name": "Anuraag Nallapati",
+      "title": "Co-founder",
+      "titleIsFallback": true,
+      "college": null,
+      "pastCompanies": [],
+      "bio": null,
+      "linkedinUrl": null,
+      "twitterUrl": null,
+      "email": null,
+      "emailStatus": "unknown",
+      "emailConfidence": 0,
+      "emailEvidence": null,
+      "emailEvidenceItems": [],
+      "lastVerifiedAt": null,
+      "profileCompleteness": "partial",
+      "missingFields": [
+        "founderTitle",
+        "founderCollege",
+        "founderPastCompanies",
+        "founderBio",
+        "techStack",
+        "linkedinUrl",
+        "twitterUrl",
+        "email"
+      ],
+      "sourceUrls": [
+        "https://app.dealroom.co/companies/shamrock_ai",
+        "https://startupfeed.in/shillong-startup-shamrock-ai-5-mn-seed-round/"
+      ]
+    }
+  ]
+}
