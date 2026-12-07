@@ -19,31 +19,43 @@ import {
 
 const MAX_SEND_BODY_BYTES = 64_000;
 const SEND_RATE_LIMIT_PER_HOUR = 5;
+const STATUS_RATE_LIMIT_PER_HOUR = 60;
 
 const SendTestRequestSchema = z.object({
   user: UserProfileSchema,
   founderId: z.string().trim().min(1).max(100),
-  to: z.string().trim().email("Valid test recipient email required").max(254),
+  to: z
+    .string()
+    .trim()
+    .email("Valid test recipient email required")
+    .max(254)
+    .optional(),
   subject: z.string().trim().min(1, "Subject is required").max(200),
   body: z.string().trim().min(1, "Body is required").max(5_000),
   claimsMap: z.array(ClaimEntrySchema).max(50).optional(),
 });
 
-export async function GET() {
-  const mode = getAppMode();
-  const mailer = getMailer();
-  const allowedRecipient = await mailer.getAllowedRecipient();
-
-  return NextResponse.json({
-    mode,
-    testEmailConfigured: Boolean(allowedRecipient),
-    testEmailTo: allowedRecipient,
-    smtpHost:
-      mode === "hosted"
-        ? "smtp.ethereal.email (runtime test inbox)"
-        : process.env.SMTP_HOST || "localhost",
-    smtpPort: mode === "hosted" ? 587 : Number(process.env.SMTP_PORT || "1025"),
-  });
+export async function GET(req: NextRequest) {
+  try {
+    checkRateLimit(
+      getClientIp(req),
+      Date.now(),
+      STATUS_RATE_LIMIT_PER_HOUR,
+      "send-test-email-status"
+    );
+    return NextResponse.json({
+      mode: getAppMode(),
+      recipientLocked: true,
+    });
+  } catch (err) {
+    if (err instanceof RateLimitError) {
+      return NextResponse.json({ error: err.message }, { status: 429 });
+    }
+    return NextResponse.json(
+      { error: "Unable to check delivery status." },
+      { status: 500 }
+    );
+  }
 }
 
 export async function POST(req: NextRequest) {
@@ -73,6 +85,13 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Founder not found" }, { status: 404 });
     }
 
+    if (mode === "full" && !to) {
+      return NextResponse.json(
+        { error: "Test recipient email is required in full mode." },
+        { status: 400 }
+      );
+    }
+
     // Recompute claims verification strictly on the server (never trust client claimsMap)
     const match = scoreFounderMatch(user, record.founder, record.startup);
     const verifiedClaims = runClaimsCheck(
@@ -94,8 +113,20 @@ export async function POST(req: NextRequest) {
     }
 
     const mailer = getMailer();
+    // In hosted mode, ignore any client-supplied `to` and choose the server's active sandbox inbox
+    const resolvedRecipient =
+      mode === "hosted" ? await mailer.getAllowedRecipient() : to!;
+
+    if (!resolvedRecipient) {
+      console.error("[send-test-email] Sandbox recipient unavailable");
+      return NextResponse.json(
+        { error: "Failed to deliver test email. Please try again later." },
+        { status: 500 }
+      );
+    }
+
     const result = await mailer.sendTestMail({
-      to,
+      to: resolvedRecipient,
       subject,
       body,
       intendedFounderName: record.founder.name,

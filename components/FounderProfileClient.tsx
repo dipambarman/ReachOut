@@ -13,6 +13,7 @@ import {
   restoreOptedOutInDb,
 } from "@/lib/db";
 import {
+  formatEmailBasis,
   formatFounderTitle,
   formatMissingFieldLabel,
   formatStartupCities,
@@ -60,16 +61,21 @@ export function FounderProfileClient({
 }) {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const [storageError, setStorageError] = useState<string | null>(null);
   const [optedOut, setOptedOut] = useState(false);
 
   useEffect(() => {
-    void Promise.all([loadProfileFromDb(), loadOptedOutFromDb()]).then(
-      ([p, opted]) => {
+    void Promise.all([loadProfileFromDb(), loadOptedOutFromDb()])
+      .then(([p, opted]) => {
         setProfile(p);
         setOptedOut(opted.includes(founder.id));
+      })
+      .catch(() => {
+        setStorageError("Browser storage is unavailable in this session.");
+      })
+      .finally(() => {
         setLoaded(true);
-      }
-    );
+      });
   }, [founder.id]);
 
   const match = useMemo(() => {
@@ -167,6 +173,15 @@ export function FounderProfileClient({
           </Link>
         </div>
       </div>
+
+      {storageError && (
+        <div
+          role="alert"
+          className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-900"
+        >
+          {storageError}
+        </div>
+      )}
 
       {founder.profileCompleteness === "partial" && (
         <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-950 backdrop-blur-md">
@@ -387,6 +402,12 @@ export function FounderProfileClient({
               <div className="mt-1 font-mono-meta text-sm font-semibold text-slate-950">
                 {founder.email || "No verified address stored"}
               </div>
+              <div className="mt-2 font-mono-meta text-[11px] text-emerald-900">
+                Basis: {formatEmailBasis(founder)}
+              </div>
+              <p className="mt-2 text-[11px] leading-snug text-slate-500">
+                Public business contact data kept for evaluation only; use Opt-Out / Remove Record above to exclude this profile.
+              </p>
               <div className="mt-3 flex items-center justify-between text-xs text-slate-600">
                 <span>Confidence Score</span>
                 <span className="font-mono-meta font-semibold text-slate-950">

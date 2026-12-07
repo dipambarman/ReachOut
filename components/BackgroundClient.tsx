@@ -42,21 +42,27 @@ export function BackgroundClient({ appMode }: { appMode: AppMode }) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    void loadProfileFromDb().then((existing) => {
-      if (existing) {
-        const isDivider = (val: string) => /^[\s\-_=─━~·*|.]{3,}$/.test(val.trim());
-        const cleanedActivities = (existing.activities ?? []).filter(
-          (a) => !isDivider(a.title)
+    void loadProfileFromDb()
+      .then((existing) => {
+        if (existing) {
+          const isDivider = (val: string) => /^[\s\-_=─━~·*|.]{3,}$/.test(val.trim());
+          const cleanedActivities = (existing.activities ?? []).filter(
+            (a) => !isDivider(a.title)
+          );
+          setProfile({
+            ...existing,
+            projects: existing.projects ?? [],
+            activities: cleanedActivities,
+          });
+          setSkillsInput(existing.skills.join(", "));
+          setInterestsInput(existing.interests.join(", "));
+        }
+      })
+      .catch(() => {
+        setError(
+          "Browser storage is unavailable. Profile edits can be exported as JSON but will not auto-save."
         );
-        setProfile({
-          ...existing,
-          projects: existing.projects ?? [],
-          activities: cleanedActivities,
-        });
-        setSkillsInput(existing.skills.join(", "));
-        setInterestsInput(existing.interests.join(", "));
-      }
-    });
+      });
   }, []);
 
   const parsedSkills = useMemo(() => splitCommaList(skillsInput), [skillsInput]);
@@ -259,12 +265,18 @@ export function BackgroundClient({ appMode }: { appMode: AppMode }) {
       </div>
 
       {parseMessage && (
-        <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-950 backdrop-blur-md">
+        <div
+          role="status"
+          className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-950 backdrop-blur-md"
+        >
           {parseMessage}
         </div>
       )}
       {error && (
-        <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-900 backdrop-blur-md">
+        <div
+          role="alert"
+          className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-900 backdrop-blur-md"
+        >
           {error}
         </div>
       )}
@@ -281,10 +293,11 @@ export function BackgroundClient({ appMode }: { appMode: AppMode }) {
             </h2>
             <div className="mt-3 grid gap-4 sm:grid-cols-3">
               <div>
-                <label className="eyebrow block text-slate-500">
+                <label htmlFor="profile-name" className="eyebrow block text-slate-500">
                   Full Name *
                 </label>
                 <input
+                  id="profile-name"
                   type="text"
                   required
                   value={profile.name}
@@ -294,8 +307,11 @@ export function BackgroundClient({ appMode }: { appMode: AppMode }) {
                 />
               </div>
               <div>
-                <label className="eyebrow block text-slate-500">Email</label>
+                <label htmlFor="profile-email" className="eyebrow block text-slate-500">
+                  Email
+                </label>
                 <input
+                  id="profile-email"
                   type="email"
                   value={profile.email}
                   onChange={(e) => setProfile({ ...profile, email: e.target.value })}
@@ -304,9 +320,12 @@ export function BackgroundClient({ appMode }: { appMode: AppMode }) {
                 />
               </div>
               <div>
-                <label className="eyebrow block text-slate-500">City</label>
+                <label htmlFor="profile-city" className="eyebrow block text-slate-500">
+                  City
+                </label>
                 <div className="group relative mt-1.5">
                   <input
+                    id="profile-city"
                     type="text"
                     value={profile.city}
                     onChange={(e) =>
@@ -833,10 +852,11 @@ export function BackgroundClient({ appMode }: { appMode: AppMode }) {
           {/* Skills & Interests */}
           <div className="grid gap-4 border-t border-slate-200/70 pt-5 sm:grid-cols-2">
             <div>
-              <label className="eyebrow block text-slate-500">
+              <label htmlFor="profile-skills" className="eyebrow block text-slate-500">
                 Skills (comma-separated)
               </label>
               <input
+                id="profile-skills"
                 type="text"
                 value={skillsInput}
                 onChange={(e) => setSkillsInput(e.target.value)}
@@ -870,10 +890,11 @@ export function BackgroundClient({ appMode }: { appMode: AppMode }) {
               </div>
             </div>
             <div>
-              <label className="eyebrow block text-slate-500">
+              <label htmlFor="profile-interests" className="eyebrow block text-slate-500">
                 Domain Interests (comma-separated)
               </label>
               <input
+                id="profile-interests"
                 type="text"
                 value={interestsInput}
                 onChange={(e) => setInterestsInput(e.target.value)}
@@ -1022,7 +1043,11 @@ export function BackgroundClient({ appMode }: { appMode: AppMode }) {
               </label>
             ) : (
               <div className="mt-4 space-y-2.5">
+                <label htmlFor="cv-paste-textarea" className="sr-only">
+                  Paste resume text
+                </label>
                 <textarea
+                  id="cv-paste-textarea"
                   rows={5}
                   value={rawCvText}
                   onChange={(e) => setRawCvText(e.target.value)}

@@ -2,11 +2,19 @@ import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { POST as draftEmailPost } from "@/app/api/draft-email/route";
 import { POST as parseCvPost } from "@/app/api/parse-cv/route";
-import { POST as sendTestEmailPost } from "@/app/api/send-test-email/route";
-import * as providers from "@/lib/providers";
+import {
+  GET as sendTestEmailGet,
+  POST as sendTestEmailPost,
+} from "@/app/api/send-test-email/route";
+import { formatEmailBasis } from "@/lib/format";
 import { scoreFounderMatch } from "@/lib/matching";
+import * as providers from "@/lib/providers";
 import { OutreachSchema, type Founder, type Startup, type UserProfile } from "@/lib/schemas";
-import { buildTestBanner, resetRateLimitForTests } from "@/lib/send-guard";
+import {
+  buildTestBanner,
+  resetEtherealAccountCacheForTests,
+  resetRateLimitForTests,
+} from "@/lib/send-guard";
 import nextConfig, { buildSecurityHeaders } from "@/next.config";
 
 const baseUser: UserProfile = {
@@ -42,6 +50,7 @@ function jsonRequest(
 describe("security and UX hardening", () => {
   beforeEach(() => {
     resetRateLimitForTests();
+    resetEtherealAccountCacheForTests();
     delete process.env.APP_MODE;
   });
 
@@ -292,5 +301,145 @@ describe("security and UX hardening", () => {
     } finally {
       spy.mockRestore();
     }
+  });
+
+  it("GET /api/send-test-email returns { mode, recipientLocked: true } without provisioning Ethereal and enforces rate limit", async () => {
+    const spy = vi.spyOn(providers, "getMailer");
+    const req = new NextRequest("http://localhost/api/send-test-email", {
+      method: "GET",
+      headers: { "x-real-ip": "198.51.100.7" },
+    });
+    const res = await sendTestEmailGet(req);
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as Record<string, unknown>;
+    expect(body).toEqual({ mode: "hosted", recipientLocked: true });
+    expect(spy).not.toHaveBeenCalled();
+    spy.mockRestore();
+
+    for (let i = 0; i < 59; i++) {
+      const ok = await sendTestEmailGet(req);
+      expect(ok.status).toBe(200);
+    }
+    const throttled = await sendTestEmailGet(req);
+    expect(throttled.status).toBe(429);
+  });
+
+  it("hosted POST /api/send-test-email ignores client `to` and succeeds across two different Ethereal accounts", async () => {
+    let callCount = 0;
+    const spy = vi.spyOn(providers, "getMailer").mockImplementation(() => {
+      callCount++;
+      const inbox = `sandbox-${callCount}@ethereal.email`;
+      return {
+        mode: "hosted",
+        getAllowedRecipient: async () => inbox,
+        sendTestMail: async (input) => ({
+          messageId: `msg-${callCount}`,
+          accepted: [inbox],
+          deliveredTo: input.to,
+          previewUrl: `https://ethereal.email/message/${callCount}`,
+          mode: "hosted",
+        }),
+      };
+    });
+
+    try {
+      const res1 = await sendTestEmailPost(
+        jsonRequest("http://localhost/api/send-test-email", {
+          user: baseUser,
+          founderId: "f_clueso_anand",
+          to: "wrong-recipient@evil.example",
+          subject: "Python -> Clueso",
+          body: "Hi Akash,\n\nI build with Python.\n\nBest,\nDipam Barman",
+        })
+      );
+      expect(res1.status).toBe(200);
+      const data1 = (await res1.json()) as { deliveredTo: string };
+      expect(data1.deliveredTo).toBe("sandbox-1@ethereal.email");
+
+      // Second POST handled by a different Ethereal instance/account still succeeds without `to`
+      const res2 = await sendTestEmailPost(
+        jsonRequest("http://localhost/api/send-test-email", {
+          user: baseUser,
+          founderId: "f_clueso_anand",
+          subject: "TypeScript -> Clueso",
+          body: "Hi Akash,\n\nI build with TypeScript.\n\nBest,\nDipam Barman",
+        })
+      );
+      expect(res2.status).toBe(200);
+      const data2 = (await res2.json()) as { deliveredTo: string };
+      expect(data2.deliveredTo).toBe("sandbox-2@ethereal.email");
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it("formats email evidence basis labels concisely for UI badges", () => {
+    expect(
+      formatEmailBasis({
+        email: "akash@clueso.io",
+        emailStatus: "verified",
+        emailEvidenceItems: [
+          {
+            source: "aspmx.l.google.com",
+            method: "smtpRcpt",
+            detail: "250 OK",
+            contribution: 0.4,
+          },
+        ],
+      })
+    ).toBe("Mailbox accepted by Google MX");
+
+    expect(
+      formatEmailBasis({
+        email: "anuraag@shamrockus.ai",
+        emailStatus: "verified",
+        emailEvidenceItems: [
+          {
+            source: "https://shamrockus.ai",
+            method: "publicPageDirect",
+            detail: "Found on site",
+            contribution: 0.4,
+          },
+        ],
+      })
+    ).toBe("Published on company site");
+
+    expect(
+      formatEmailBasis({
+        email: "abhishek@soket.ai",
+        emailStatus: "risky",
+        emailEvidenceItems: [
+          {
+            source: "smtp.google.com",
+            method: "smtpCatchAll",
+            detail: "Catch-all",
+            contribution: 0.1,
+          },
+        ],
+      })
+    ).toBe("Catch-all domain");
+
+    expect(
+      formatEmailBasis({
+        email: "sarat@shamrockus.ai",
+        emailStatus: "risky",
+        emailEvidenceItems: [
+          {
+            source: "shamrockus-ai.mail.protection.outlook.com",
+            method: "smtpPolicyBlocked",
+            detail: "550 5.7.1",
+            contribution: 0,
+          },
+        ],
+      })
+    ).toBe("Probe blocked");
+
+    expect(
+      formatEmailBasis({
+        email: null,
+        emailStatus: "unknown",
+        emailEvidenceItems: [],
+      })
+    ).toBe("Domain unlisted");
   });
 });

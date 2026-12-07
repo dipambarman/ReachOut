@@ -14,6 +14,7 @@ import {
   saveProfileToDb,
 } from "@/lib/db";
 import {
+  formatEmailBasis,
   formatFounderTitle,
   formatMissingFieldLabel,
   formatStartupCities,
@@ -35,9 +36,11 @@ const FEATURE_META: { key: keyof typeof MATCH_WEIGHTS; label: string }[] = [
 function EmailConfidenceBadge({
   status,
   confidence,
+  basis,
 }: {
   status: Founder["emailStatus"];
   confidence: number;
+  basis: string;
 }) {
   const pct = Math.round(confidence * 100);
   const styles =
@@ -48,12 +51,17 @@ function EmailConfidenceBadge({
         : "border-slate-300/70 bg-slate-100/80 text-slate-600";
 
   return (
-    <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono-meta text-[11px] font-medium ${styles}`}
-    >
-      <span className="uppercase">{status}</span>
-      <span className="opacity-75">{pct}%</span>
-    </span>
+    <div className="space-y-1">
+      <span
+        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono-meta text-[11px] font-medium ${styles}`}
+      >
+        <span className="uppercase">{status}</span>
+        <span className="opacity-75">{pct}%</span>
+      </span>
+      <div className="font-mono-meta text-[10px] leading-tight text-slate-500">
+        {basis}
+      </div>
+    </div>
   );
 }
 
@@ -74,20 +82,25 @@ export function MatchesClient({
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [optedOutIds, setOptedOutIds] = useState<string[]>([]);
   const [loaded, setLoaded] = useState(false);
+  const [storageError, setStorageError] = useState<string | null>(null);
   const [sectorFilter, setSectorFilter] = useState("all");
-  const [emailFilter, setEmailFilter] = useState<"all" | "verified" | "risky">(
-    "all"
-  );
+  const [emailFilter, setEmailFilter] = useState<
+    "all" | "verified" | "risky" | "unknown"
+  >("all");
   const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
-    void Promise.all([loadProfileFromDb(), loadOptedOutFromDb()]).then(
-      ([p, opted]) => {
+    void Promise.all([loadProfileFromDb(), loadOptedOutFromDb()])
+      .then(([p, opted]) => {
         setProfile(p);
         setOptedOutIds(opted);
+      })
+      .catch(() => {
+        setStorageError("Browser storage is unavailable in this session.");
+      })
+      .finally(() => {
         setLoaded(true);
-      }
-    );
+      });
   }, []);
 
   const sectors = useMemo(
@@ -245,9 +258,22 @@ export function MatchesClient({
         </div>
       </div>
 
+      {storageError && (
+        <div
+          role="alert"
+          className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-900"
+        >
+          {storageError}
+        </div>
+      )}
+
       {/* Search & Filter Toolbar */}
       <div className="surface-card flex flex-col justify-between gap-3 p-4 md:flex-row md:items-center">
+        <label htmlFor="matches-search-input" className="sr-only">
+          Search founders, startups, cities, or stack
+        </label>
         <input
+          id="matches-search-input"
           type="search"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
@@ -257,10 +283,11 @@ export function MatchesClient({
 
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-1 rounded-xl border border-slate-200/80 bg-slate-100/70 p-0.5 text-xs">
-            {(["all", "verified", "risky"] as const).map((status) => (
+            {(["all", "verified", "risky", "unknown"] as const).map((status) => (
               <button
                 key={status}
                 type="button"
+                aria-pressed={emailFilter === status}
                 onClick={() => setEmailFilter(status)}
                 className={`rounded-lg px-3 py-1 font-medium capitalize transition-all ${
                   emailFilter === status
@@ -273,7 +300,11 @@ export function MatchesClient({
             ))}
           </div>
 
+          <label htmlFor="matches-sector-select" className="sr-only">
+            Filter by sector
+          </label>
           <select
+            id="matches-sector-select"
             value={sectorFilter}
             onChange={(e) => setSectorFilter(e.target.value)}
             className="rounded-xl border border-slate-200/90 bg-white/85 px-3 py-1.5 text-xs font-medium text-slate-800 focus:border-emerald-700 focus:outline-none"
@@ -399,6 +430,7 @@ export function MatchesClient({
                   <EmailConfidenceBadge
                     status={founder.emailStatus}
                     confidence={founder.emailConfidence}
+                    basis={formatEmailBasis(founder)}
                   />
                   <div className="mt-1 font-mono-meta text-[11px] text-slate-400">
                     {match.overlapFacts.length} verified overlap(s)

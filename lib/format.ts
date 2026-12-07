@@ -29,3 +29,43 @@ export function formatStartupStage(stage: Startup["stage"]): string {
 export function formatFounderTitle(founder: Pick<Founder, "title">): string {
   return founder.title ?? "Role not listed";
 }
+
+export function formatEmailBasis(
+  founder: Pick<Founder, "emailStatus" | "emailEvidenceItems" | "email">
+): string {
+  const methods = new Set(founder.emailEvidenceItems.map((e) => e.method));
+  if (methods.has("smtpRcpt")) {
+    const smtpItem = founder.emailEvidenceItems.find((e) => e.method === "smtpRcpt");
+    if (smtpItem && smtpItem.contribution > 0) {
+      return smtpItem.source.toLowerCase().includes("google")
+        ? "Mailbox accepted by Google MX"
+        : "Mailbox accepted by MX";
+    }
+  }
+  if (methods.has("publicPageDirect")) {
+    return "Published on company site";
+  }
+  if (methods.has("githubCommitAuthor")) {
+    return "GitHub commit metadata";
+  }
+  if (methods.has("npmMaintainerMetadata") || methods.has("pypiMaintainerMetadata")) {
+    return "Package registry metadata";
+  }
+  if (methods.has("smtpCatchAll")) {
+    return "Catch-all domain";
+  }
+  if (methods.has("smtpPolicyBlocked")) {
+    return "Probe blocked";
+  }
+  if (methods.has("companyPatternInference")) {
+    return "Company email pattern";
+  }
+  if (founder.emailStatus === "unknown" && !founder.email) {
+    return founder.emailEvidenceItems.length === 0 ? "Domain unlisted" : "Unverified";
+  }
+  return founder.emailStatus === "verified"
+    ? "Verified source"
+    : founder.emailStatus === "risky"
+      ? "Pattern inferred"
+      : "Unverified";
+}

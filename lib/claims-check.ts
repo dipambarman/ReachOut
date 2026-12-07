@@ -4,6 +4,7 @@ import {
   KNOWN_COMPANIES,
   KNOWN_SKILLS,
 } from "@/config/skills-dictionary";
+import { scoreFounderMatch } from "@/lib/matching";
 import type {
   ClaimEntry,
   Founder,
@@ -418,6 +419,21 @@ export function runClaimsCheck(
 
     return { sentence, supportedBy: null };
   });
+}
+
+/**
+ * Pure browser-safe claims check entrypoint that computes overlaps if not provided.
+ */
+export function checkClaims(
+  body: string,
+  user: UserProfile,
+  founder: Founder,
+  startup: Startup,
+  overlaps?: OverlapFact[]
+): ClaimEntry[] {
+  const resolvedOverlaps =
+    overlaps ?? scoreFounderMatch(user, founder, startup).overlapFacts;
+  return runClaimsCheck(body, user, founder, startup, resolvedOverlaps);
 }
 
 export function stripUnsupportedSentences(claimsMap: ClaimEntry[]): string {

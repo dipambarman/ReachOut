@@ -54,13 +54,20 @@ export function TrackerClient({
 }) {
   const [items, setItems] = useState<Outreach[]>([]);
   const [loaded, setLoaded] = useState(false);
+  const [storageError, setStorageError] = useState<string | null>(null);
   const [filterStatus, setFilterStatus] = useState<string>("all");
 
   useEffect(() => {
-    void loadOutreachFromDb().then((list) => {
-      setItems(list);
-      setLoaded(true);
-    });
+    void loadOutreachFromDb()
+      .then((list) => {
+        setItems(list);
+      })
+      .catch(() => {
+        setStorageError("Browser storage is unavailable in this session.");
+      })
+      .finally(() => {
+        setLoaded(true);
+      });
   }, []);
 
   const founderMap = useMemo(
@@ -153,6 +160,15 @@ export function TrackerClient({
         </button>
       </div>
 
+      {storageError && (
+        <div
+          role="alert"
+          className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-900"
+        >
+          {storageError}
+        </div>
+      )}
+
       {/* Clickable 5-Stage Pipeline Strip */}
       <div className="grid gap-3 sm:grid-cols-5">
         {STATUS_OPTIONS.map((opt) => {
@@ -161,6 +177,7 @@ export function TrackerClient({
             <button
               key={opt.value}
               type="button"
+              aria-pressed={active}
               onClick={() => setFilterStatus(active ? "all" : opt.value)}
               className={`surface-card px-4 py-3.5 text-left transition-all ${
                 active
@@ -298,11 +315,15 @@ export function TrackerClient({
 
                 <div className="mt-4 grid gap-4 border-t border-slate-200/70 pt-4 sm:grid-cols-12">
                   <div className="sm:col-span-5">
-                    <label className="eyebrow block text-slate-500">
+                    <label
+                      htmlFor={`followup-${entry.id}`}
+                      className="eyebrow block text-slate-500"
+                    >
                       Follow-up Schedule
                     </label>
                     <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                       <input
+                        id={`followup-${entry.id}`}
                         type="date"
                         value={entry.followUpAt ?? ""}
                         onChange={(e) =>
@@ -334,8 +355,14 @@ export function TrackerClient({
                   </div>
 
                   <div className="sm:col-span-7">
-                    <label className="eyebrow block text-slate-500">Notes</label>
+                    <label
+                      htmlFor={`notes-${entry.id}`}
+                      className="eyebrow block text-slate-500"
+                    >
+                      Notes
+                    </label>
                     <input
+                      id={`notes-${entry.id}`}
                       type="text"
                       value={entry.notes}
                       onChange={(e) =>

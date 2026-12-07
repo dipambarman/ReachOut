@@ -73,7 +73,7 @@ Stages (each contributes `source`, `method`, `detail`, and `contribution` to `co
 ## Outreach Compliance & Data Provenance
 
 - **Browser PDF reading + transparent parsing**: Your PDF is read in your browser. In `hosted` mode, deterministic parsing runs client-side; when server parsing (`/api/parse-cv`) is called in `full`/AI mode, extracted text is sent to the server for parsing and is not stored or logged.
-- **Public business contact data only**: LinkedIn URLs are stored as outbound links only and are never scraped.
+- **Public business contact data only**: Stored founder addresses are public business contact data kept strictly for evaluation, with source/evidence metadata and one-click opt-out removal on every Founder Profile screen. LinkedIn URLs are outbound links only and are never scraped.
 - **Source stored per address**: Every address stores `confidenceScore`, `evidence[]`, and `checkedAt` (`Last verified`), shown on the Founder Profile screen.
 - **Opt-out & deletion path**: Opt out and delete any founder's data on the Founder Profile screen, or purge all IndexedDB state via the footer (`Purge Data`), with **Export JSON** / **Import JSON** portability.
 

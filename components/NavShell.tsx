@@ -215,7 +215,10 @@ export function NavShell({
 
           <div className="flex flex-wrap items-center gap-2">
             {statusMessage && (
-              <span className="font-mono-meta text-[11px] text-emerald-800">
+              <span
+                role="status"
+                className="font-mono-meta text-[11px] text-emerald-800"
+              >
                 {statusMessage}
               </span>
             )}

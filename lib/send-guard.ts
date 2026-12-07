@@ -142,6 +142,10 @@ let cachedEtherealAccount: {
   secure: boolean;
 } | null = null;
 
+export function resetEtherealAccountCacheForTests(): void {
+  cachedEtherealAccount = null;
+}
+
 async function getOrCreateEtherealAccount() {
   if (cachedEtherealAccount) return cachedEtherealAccount;
   const account = await nodemailer.createTestAccount();

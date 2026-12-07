@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   IncompleteProfileBadge,
   UnverifiedTitleBadge,
 } from "@/components/FounderStatusBadges";
-import { stripUnsupportedSentences } from "@/lib/claims-check";
+import { checkClaims, stripUnsupportedSentences } from "@/lib/claims-check";
 import {
   getOutreachForFounderFromDb,
   loadProfileFromDb,
@@ -44,54 +44,46 @@ export function OutreachReviewClient({
   const [fallbackReason, setFallbackReason] = useState<string | null>(null);
 
   const [isDrafting, setIsDrafting] = useState(false);
-  const [isChecking, setIsChecking] = useState(false);
   const [isSending, setIsSending] = useState(false);
 
   const [testRecipient, setTestRecipient] = useState("");
   const [lastPreviewUrl, setLastPreviewUrl] = useState<string | null>(null);
-  const [testEnvStatus, setTestEnvStatus] = useState<{
-    mode: AppMode;
-    testEmailConfigured: boolean;
-    testEmailTo: string | null;
-    smtpHost: string;
-    smtpPort: number;
-  } | null>(null);
 
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const recheckTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const recheckAbortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     fetch("/api/send-test-email")
       .then((r) => r.json())
-      .then((data) => {
-        setTestEnvStatus(data);
-        if (data.testEmailTo) setTestRecipient(data.testEmailTo);
-      })
       .catch(() => {});
 
     void Promise.all([
       loadProfileFromDb(),
       getOutreachForFounderFromDb(founder.id),
-    ]).then(([savedProfile, existingOutreach]) => {
-      setProfile(savedProfile);
-      setLoaded(true);
+    ])
+      .then(([savedProfile, existingOutreach]) => {
+        setProfile(savedProfile);
 
-      if (existingOutreach && savedProfile) {
-        setCustomSubject(existingOutreach.subject);
-        setSubjects([existingOutreach.subject, existingOutreach.subject]);
-        setBody(existingOutreach.body);
-        setClaimsMap(existingOutreach.claimsMap);
-        setLastPreviewUrl(existingOutreach.previewUrl ?? null);
-      } else if (savedProfile) {
-        void generateDraft(
-          savedProfile,
-          "concise",
-          appMode === "full" ? "ollama" : "template"
-        );
-      }
-    });
+        if (existingOutreach && savedProfile) {
+          setCustomSubject(existingOutreach.subject);
+          setSubjects([existingOutreach.subject, existingOutreach.subject]);
+          setBody(existingOutreach.body);
+          setClaimsMap(existingOutreach.claimsMap);
+          setLastPreviewUrl(existingOutreach.previewUrl ?? null);
+        } else if (savedProfile) {
+          void generateDraft(
+            savedProfile,
+            "concise",
+            appMode === "full" ? "ollama" : "template"
+          );
+        }
+      })
+      .catch(() => {
+        setError("Browser storage is unavailable. Drafts cannot be loaded or saved.");
+      })
+      .finally(() => {
+        setLoaded(true);
+      });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [founder.id, appMode]);
 
@@ -131,52 +123,20 @@ export function OutreachReviewClient({
     }
   }
 
-  async function recheckClaims(nextBody: string) {
+  function recheckClaimsLocal(nextBody: string) {
     if (!profile) return;
-    if (recheckAbortRef.current) {
-      recheckAbortRef.current.abort();
-    }
-    const controller = new AbortController();
-    recheckAbortRef.current = controller;
-    setIsChecking(true);
-    try {
-      const res = await fetch("/api/draft-email", {
-        method: "POST",
-        signal: controller.signal,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          user: profile,
-          founderId: founder.id,
-          customBody: nextBody,
-        }),
-      });
-      const data = await res.json();
-      if (!controller.signal.aborted && res.ok && Array.isArray(data.claimsMap)) {
-        setClaimsMap(data.claimsMap);
-      }
-    } catch {
-      // Aborted or transient network error during live typing
-    } finally {
-      if (!controller.signal.aborted) {
-        setIsChecking(false);
-      }
-    }
+    setClaimsMap(checkClaims(nextBody, profile, founder, startup));
   }
 
   function handleBodyChange(nextBody: string) {
     setBody(nextBody);
-    if (recheckTimerRef.current) {
-      clearTimeout(recheckTimerRef.current);
-    }
-    recheckTimerRef.current = setTimeout(() => {
-      void recheckClaims(nextBody);
-    }, 250);
+    recheckClaimsLocal(nextBody);
   }
 
   function handleRemoveUnsupported() {
     const cleaned = stripUnsupportedSentences(claimsMap);
     setBody(cleaned);
-    void recheckClaims(cleaned);
+    recheckClaimsLocal(cleaned);
     setNotice("Removed unsupported sentences from draft.");
   }
 
@@ -224,10 +184,11 @@ export function OutreachReviewClient({
         body: JSON.stringify({
           user: profile,
           founderId: founder.id,
-          to: testRecipient,
+          ...(appMode === "full" && testRecipient.trim()
+            ? { to: testRecipient.trim() }
+            : {}),
           subject: finalSubject,
           body,
-          claimsMap,
         }),
       });
       const data = await res.json();
@@ -370,6 +331,7 @@ export function OutreachReviewClient({
               <button
                 key={t}
                 type="button"
+                aria-pressed={tone === t}
                 disabled={isDrafting}
                 onClick={() => {
                   setTone(t);
@@ -389,7 +351,10 @@ export function OutreachReviewClient({
       </div>
 
       {notice && (
-        <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-950 backdrop-blur-md">
+        <div
+          role="status"
+          className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-950 backdrop-blur-md"
+        >
           {notice}{" "}
           {lastPreviewUrl && (
             <>
@@ -412,7 +377,10 @@ export function OutreachReviewClient({
         </div>
       )}
       {error && (
-        <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-900 backdrop-blur-md">
+        <div
+          role="alert"
+          className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-900 backdrop-blur-md"
+        >
           {error}
         </div>
       )}
@@ -422,34 +390,43 @@ export function OutreachReviewClient({
         <div className="space-y-6 lg:col-span-7">
           <section className="surface-card space-y-5 p-6">
             <div>
-              <label className="eyebrow block text-slate-500">
+              <label
+                htmlFor="outreach-subject-input"
+                className="eyebrow block text-slate-500"
+              >
                 Subject Line Options
               </label>
               <div className="mt-2 grid gap-2.5 sm:grid-cols-2">
-                {subjects.map((opt, idx) => (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => {
-                      setSelectedSubjectIdx(idx as 0 | 1);
-                      setCustomSubject(opt);
-                    }}
-                    className={`rounded-xl border px-3.5 py-2.5 text-left text-xs transition-all duration-150 ${
-                      selectedSubjectIdx === idx && customSubject === opt
-                        ? "border-[#0F3D2E] bg-[#0F3D2E] text-white shadow-sm"
-                        : "border-slate-200/80 bg-white/70 text-slate-900 hover:bg-white"
-                    }`}
-                  >
-                    <span className="eyebrow block text-[10px] opacity-75">
-                      Angle 0{idx + 1}
-                    </span>
-                    <span className="mt-0.5 block font-medium">
-                      {opt || "—"}
-                    </span>
-                  </button>
-                ))}
+                {subjects.map((opt, idx) => {
+                  const pressed =
+                    selectedSubjectIdx === idx && customSubject === opt;
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      aria-pressed={pressed}
+                      onClick={() => {
+                        setSelectedSubjectIdx(idx as 0 | 1);
+                        setCustomSubject(opt);
+                      }}
+                      className={`rounded-xl border px-3.5 py-2.5 text-left text-xs transition-all duration-150 ${
+                        pressed
+                          ? "border-[#0F3D2E] bg-[#0F3D2E] text-white shadow-sm"
+                          : "border-slate-200/80 bg-white/70 text-slate-900 hover:bg-white"
+                      }`}
+                    >
+                      <span className="eyebrow block text-[10px] opacity-75">
+                        Angle 0{idx + 1}
+                      </span>
+                      <span className="mt-0.5 block font-medium">
+                        {opt || "—"}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
               <input
+                id="outreach-subject-input"
                 type="text"
                 value={customSubject}
                 onChange={(e) => setCustomSubject(e.target.value)}
@@ -460,7 +437,12 @@ export function OutreachReviewClient({
 
             <div>
               <div className="flex items-center justify-between">
-                <label className="eyebrow text-slate-500">Email Body</label>
+                <label
+                  htmlFor="outreach-body-input"
+                  className="eyebrow text-slate-500"
+                >
+                  Email Body
+                </label>
                 <span
                   className={`font-mono-meta text-xs font-medium ${
                     wordCount > 120 ? "text-rose-700" : "text-emerald-800"
@@ -482,6 +464,7 @@ export function OutreachReviewClient({
                 />
               </div>
               <textarea
+                id="outreach-body-input"
                 rows={9}
                 value={body}
                 onChange={(e) => handleBodyChange(e.target.value)}
@@ -525,25 +508,32 @@ export function OutreachReviewClient({
                 : "Recipient is locked to your configured local test inbox (Mailpit) so real founders are never contacted."}
             </p>
 
-            {testEnvStatus && !testEnvStatus.testEmailConfigured && (
-              <div className="mt-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-900">
-                {appMode === "hosted"
-                  ? "Ethereal test account will be initialized automatically on send."
-                  : "Set TEST_RECIPIENT in .env to enable test sending in full mode."}
-              </div>
-            )}
-
             <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+              <label htmlFor="test-recipient-input" className="sr-only">
+                Test Delivery Recipient
+              </label>
               <input
+                id="test-recipient-input"
                 type="email"
-                value={testRecipient}
-                onChange={(e) => setTestRecipient(e.target.value)}
+                readOnly={appMode === "hosted"}
+                value={
+                  appMode === "hosted"
+                    ? "Assigned automatically by sandbox on send"
+                    : testRecipient
+                }
+                onChange={(e) => {
+                  if (appMode !== "hosted") setTestRecipient(e.target.value);
+                }}
                 placeholder={
                   appMode === "hosted"
-                    ? "Locked to Ethereal test inbox"
-                    : "Must match TEST_RECIPIENT"
+                    ? "Assigned automatically by sandbox on send"
+                    : "Enter TEST_RECIPIENT address"
                 }
-                className="flex-1 rounded-xl border border-slate-200/90 bg-white/75 px-3.5 py-2 text-sm focus:border-emerald-700 focus:bg-white focus:outline-none"
+                className={`flex-1 rounded-xl border border-slate-200/90 px-3.5 py-2 text-sm focus:border-emerald-700 focus:outline-none ${
+                  appMode === "hosted"
+                    ? "cursor-default bg-slate-100/80 text-slate-600"
+                    : "bg-white/75 focus:bg-white"
+                }`}
               />
               <button
                 type="button"
@@ -576,9 +566,7 @@ export function OutreachReviewClient({
                     : "bg-rose-500/10 text-rose-800"
                 }`}
               >
-                {isChecking
-                  ? "Checking..."
-                  : `${verifiedCount}/${claimsMap.length} verified`}
+                {`${verifiedCount}/${claimsMap.length} verified`}
               </span>
             </div>
 

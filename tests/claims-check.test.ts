@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { runClaimsCheck, stripUnsupportedSentences } from "@/lib/claims-check";
+import {
+  checkClaims,
+  runClaimsCheck,
+  stripUnsupportedSentences,
+} from "@/lib/claims-check";
 import { generateVerifiedOutreachDraft } from "@/lib/email-generator";
 import type { Founder, OverlapFact, Startup, UserProfile } from "@/lib/schemas";
 
@@ -90,7 +94,7 @@ describe("claims check and email generation", () => {
       expect(draft.claimsMap.every((c) => c.supportedBy !== null)).toBe(true);
     }
 
-    const poisoned = runClaimsCheck(
+    const poisoned = checkClaims(
       "Hi Aarav, I hope your week is going well at Google.",
       user,
       founder,
@@ -98,6 +102,14 @@ describe("claims check and email generation", () => {
       overlaps
     );
     expect(poisoned[0].supportedBy).toBeNull();
+
+    const pureClientCheck = checkClaims(
+      "Hi Aarav,\n\nI previously worked at Razorpay.\n\nBest,\nRiya Sharma",
+      user,
+      founder,
+      startup
+    );
+    expect(pureClientCheck.every((c) => c.supportedBy !== null)).toBe(true);
   });
 
   it("flags fabricated contacts, unverified years, wrong titles, and unstored companies", () => {
