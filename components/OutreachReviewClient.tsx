@@ -326,7 +326,7 @@ export function OutreachReviewClient({
             </div>
           )}
 
-          <div className="flex items-center gap-1 rounded-xl border border-slate-200/80 bg-white/80 p-1 text-xs shadow-2xs backdrop-blur-md">
+          <div className="flex flex-wrap items-center gap-1 rounded-xl border border-slate-200/80 bg-white/80 p-1 text-xs shadow-2xs backdrop-blur-md">
             {(["concise", "warm", "direct"] as EmailTone[]).map((t) => (
               <button
                 key={t}
@@ -387,8 +387,8 @@ export function OutreachReviewClient({
 
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Left: Email Studio & Test Send */}
-        <div className="space-y-6 lg:col-span-7">
-          <section className="surface-card space-y-5 p-6">
+        <div className="min-w-0 space-y-6 lg:col-span-7">
+          <section className="surface-card space-y-5 p-4 sm:p-6">
             <div>
               <label
                 htmlFor="outreach-subject-input"
@@ -493,8 +493,8 @@ export function OutreachReviewClient({
             </div>
           </section>
 
-          <section className="surface-card p-6">
-            <div className="flex items-center justify-between gap-2">
+          <section className="surface-card p-4 sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-base font-semibold text-slate-950">
                 Safe Test Delivery
               </h2>
@@ -539,7 +539,7 @@ export function OutreachReviewClient({
                 type="button"
                 onClick={() => void handleTestSend()}
                 disabled={isSending || unsupportedCount > 0 || !body.trim()}
-                className="rounded-xl bg-gradient-to-r from-[#0F3D2E] to-[#14533F] px-5 py-2 text-xs font-semibold text-white shadow-sm transition-all hover:shadow-md disabled:opacity-45"
+                className="w-full rounded-xl bg-gradient-to-r from-[#0F3D2E] to-[#14533F] px-5 py-2 text-xs font-semibold text-white shadow-sm transition-all hover:shadow-md disabled:opacity-45 sm:w-auto"
               >
                 {isSending ? "Sending..." : "Send Test Email"}
               </button>
@@ -548,9 +548,9 @@ export function OutreachReviewClient({
         </div>
 
         {/* Right: Claims Verification Ledger */}
-        <aside className="lg:col-span-5">
-          <section className="surface-card p-6">
-            <div className="flex items-center justify-between gap-2 border-b border-slate-200/70 pb-3.5">
+        <aside className="min-w-0 lg:col-span-5">
+          <section className="surface-card p-4 sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/70 pb-3.5">
               <div>
                 <h2 className="text-base font-semibold text-slate-950">
                   Claims Check Ledger
@@ -571,7 +571,7 @@ export function OutreachReviewClient({
             </div>
 
             {unsupportedCount > 0 && (
-              <div className="mt-4 flex items-center justify-between gap-3 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-900">
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-900">
                 <span>
                   {unsupportedCount} unsupported claim(s) flagged. Sending is
                   blocked.
@@ -598,7 +598,7 @@ export function OutreachReviewClient({
                         : "border-rose-500/30 bg-rose-500/10"
                     }`}
                   >
-                    <p className="font-medium leading-snug text-slate-950">
+                    <p className="break-words font-medium leading-snug text-slate-950">
                       {entry.sentence}
                     </p>
                     {entry.supportedBy === null ? (

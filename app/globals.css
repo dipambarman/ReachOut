@@ -9,6 +9,11 @@
   --accent-bright: #10b981;
 }
 
+html,
+body {
+  overflow-x: clip;
+}
+
 body {
   min-height: 100vh;
   background-color: #f3f6fb;

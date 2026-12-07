@@ -353,7 +353,7 @@ export function FounderProfileClient({
                     href={url}
                     target="_blank"
                     rel="noreferrer"
-                    className="truncate text-emerald-900 underline underline-offset-2"
+                    className="min-w-0 flex-1 truncate text-emerald-900 underline underline-offset-2"
                   >
                     {url} ↗
                   </a>
@@ -368,7 +368,7 @@ export function FounderProfileClient({
                     href={url}
                     target="_blank"
                     rel="noreferrer"
-                    className="truncate text-emerald-900 underline underline-offset-2"
+                    className="min-w-0 flex-1 truncate text-emerald-900 underline underline-offset-2"
                   >
                     {url} ↗
                   </a>
@@ -439,8 +439,8 @@ export function FounderProfileClient({
             {founder.emailEvidenceItems.length > 0 ? (
               <div className="mt-4">
                 <p className="eyebrow text-slate-500">Evidence Audit</p>
-                <div className="mt-2 overflow-hidden rounded-xl border border-slate-200/80 bg-white/70">
-                  <table className="w-full text-left text-xs">
+                <div className="mt-2 overflow-x-auto rounded-xl border border-slate-200/80 bg-white/70">
+                  <table className="w-full min-w-[320px] text-left text-xs">
                     <thead className="bg-slate-50/90 text-slate-500">
                       <tr>
                         <th className="px-3 py-2 font-medium">Method</th>
@@ -451,12 +451,12 @@ export function FounderProfileClient({
                     <tbody className="divide-y divide-slate-200/60">
                       {founder.emailEvidenceItems.map((item, idx) => (
                         <tr key={idx}>
-                          <td className="px-3 py-2 font-mono-meta text-[11px] text-slate-900">
+                          <td className="px-3 py-2 font-mono-meta text-[11px] whitespace-nowrap text-slate-900">
                             {item.method}
                           </td>
                           <td className="px-3 py-2 text-slate-600">
-                            <div>{item.detail}</div>
-                            <div className="mt-0.5 truncate font-mono-meta text-[10px] text-slate-400">
+                            <div className="break-words">{item.detail}</div>
+                            <div className="mt-0.5 max-w-[180px] truncate font-mono-meta text-[10px] text-slate-400 sm:max-w-xs">
                               {item.source}
                             </div>
                           </td>

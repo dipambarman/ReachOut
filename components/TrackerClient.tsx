@@ -170,7 +170,7 @@ export function TrackerClient({
       )}
 
       {/* Clickable 5-Stage Pipeline Strip */}
-      <div className="grid gap-3 sm:grid-cols-5">
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
         {STATUS_OPTIONS.map((opt) => {
           const active = filterStatus === opt.value;
           return (
@@ -283,13 +283,14 @@ export function TrackerClient({
 
                   <div className="flex flex-wrap items-center gap-2">
                     <select
+                      aria-label={`Outreach status for ${founder?.name ?? entry.founderId}`}
                       value={entry.status}
                       onChange={(e) =>
                         updateEntry(entry.id, {
                           status: e.target.value as OutreachStatus,
                         })
                       }
-                      className="rounded-xl border border-slate-200 bg-white/85 px-2.5 py-1.5 text-xs font-medium text-slate-800"
+                      className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white/85 px-2.5 py-1.5 text-xs font-medium text-slate-800 sm:flex-none"
                     >
                       {STATUS_OPTIONS.map((opt) => (
                         <option key={opt.value} value={opt.value}>

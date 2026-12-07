@@ -88,25 +88,36 @@ export function NavShell({
   return (
     <div className="flex min-h-screen flex-col text-[#0B1220]">
       <header className="sticky top-0 z-30 border-b border-white/70 bg-white/65 backdrop-blur-xl shadow-[0_1px_16px_rgba(15,23,42,0.04)]">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
-          <Link
-            href="/"
-            className="group flex items-center gap-3 transition-opacity duration-150 hover:opacity-90"
-          >
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#0F3D2E] to-[#10B981] font-mono-meta text-xs font-bold text-white shadow-sm">
-              R
-            </span>
-            <div>
-              <span className="block text-lg font-bold leading-none tracking-tight text-[#0B1220]">
-                Reachout
+        <div className="mx-auto flex max-w-6xl flex-col gap-2.5 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-6">
+          <div className="flex items-center justify-between gap-3">
+            <Link
+              href="/"
+              className="group flex items-center gap-3 transition-opacity duration-150 hover:opacity-90"
+            >
+              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#0F3D2E] to-[#10B981] font-mono-meta text-xs font-bold text-white shadow-sm">
+                R
               </span>
-              <span className="font-mono-meta hidden text-[10px] tracking-widest text-slate-500 sm:block">
-                FOUNDER OUTREACH ENGINE
-              </span>
-            </div>
-          </Link>
+              <div>
+                <span className="block text-lg font-bold leading-none tracking-tight text-[#0B1220]">
+                  Reachout
+                </span>
+                <span className="font-mono-meta hidden text-[10px] tracking-widest text-slate-500 sm:block">
+                  FOUNDER OUTREACH ENGINE
+                </span>
+              </div>
+            </Link>
+            <Link
+              href="/matches"
+              className="rounded-lg bg-[#0F3D2E] px-3 py-1.5 text-[11px] font-semibold text-white shadow-xs md:hidden"
+            >
+              Matches →
+            </Link>
+          </div>
 
-          <nav className="flex items-center gap-1 rounded-xl border border-slate-200/80 bg-white/80 p-1 shadow-2xs backdrop-blur-md">
+          <nav
+            aria-label="Primary"
+            className="flex w-full items-center justify-between gap-1 overflow-x-auto rounded-xl border border-slate-200/80 bg-white/80 p-1 shadow-2xs backdrop-blur-md sm:w-auto sm:justify-start"
+          >
             {PRIMARY_NAV.map((item) => {
               const active =
                 item.href === "/"
@@ -116,7 +127,7 @@ export function NavShell({
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all duration-150 sm:text-[13px] ${
+                  className={`shrink-0 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-semibold transition-all duration-150 sm:px-3.5 sm:text-[13px] ${
                     active
                       ? "bg-[#0F3D2E] text-white shadow-xs"
                       : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-950"
@@ -190,7 +201,7 @@ export function NavShell({
         )}
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
+      <main className="mx-auto w-full max-w-6xl min-w-0 flex-1 px-4 py-6 sm:px-6 sm:py-10">
         {children}
       </main>
 

@@ -109,7 +109,7 @@ export default function AboutPage() {
       </section>
 
       {/* Product Metrics Strip */}
-      <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <section className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <div className="surface-card p-5">
           <p className="eyebrow text-slate-400">Curated Startup Pool</p>
           <p className="font-mono-meta mt-1.5 text-2xl font-bold text-slate-950">

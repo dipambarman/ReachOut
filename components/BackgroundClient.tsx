@@ -285,7 +285,7 @@ export function BackgroundClient({ appMode }: { appMode: AppMode }) {
         {/* Left: Structured Dossier Form */}
         <form
           onSubmit={(e) => void handleSubmit(e)}
-          className="surface-card space-y-6 p-6 sm:p-7 lg:col-span-8"
+          className="surface-card order-last min-w-0 space-y-6 p-5 sm:p-7 lg:order-first lg:col-span-8"
         >
           <div>
             <h2 className="text-base font-semibold text-slate-950">
@@ -343,7 +343,7 @@ export function BackgroundClient({ appMode }: { appMode: AppMode }) {
                     }`}
                   />
                   {profile.citySourceSnippet && (
-                    <div className="pointer-events-none invisible absolute left-0 top-full z-20 mt-1.5 w-64 rounded-xl border border-slate-200 bg-white/95 p-2.5 text-[11px] leading-snug text-slate-700 opacity-0 shadow-xl backdrop-blur-xl transition-all group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+                    <div className="pointer-events-none invisible absolute left-0 top-full z-20 mt-1.5 w-64 max-w-[calc(100vw-3rem)] rounded-xl border border-slate-200 bg-white/95 p-2.5 text-[11px] leading-snug text-slate-700 opacity-0 shadow-xl backdrop-blur-xl transition-all group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
                       <span className="eyebrow block text-[9px] text-slate-400">
                         CV Source
                       </span>
@@ -393,7 +393,7 @@ export function BackgroundClient({ appMode }: { appMode: AppMode }) {
                   ed.confidence === "low" || !ed.college.trim() || !ed.degree.trim();
                 return (
                   <div key={idx} className="group relative flex items-center gap-2">
-                    <div className="grid flex-1 gap-2 sm:grid-cols-3">
+                    <div className="grid min-w-0 flex-1 grid-cols-1 gap-2 sm:grid-cols-3">
                       <input
                         type="text"
                         value={ed.college}
@@ -448,7 +448,7 @@ export function BackgroundClient({ appMode }: { appMode: AppMode }) {
                       />
                     </div>
                     {ed.sourceSnippet && (
-                      <div className="pointer-events-none invisible absolute left-0 top-full z-20 mt-1.5 max-w-md rounded-xl border border-slate-200 bg-white/95 p-2.5 text-[11px] leading-snug text-slate-700 opacity-0 shadow-xl backdrop-blur-xl transition-all group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+                      <div className="pointer-events-none invisible absolute left-0 top-full z-20 mt-1.5 max-w-[calc(100vw-3rem)] rounded-xl border border-slate-200 bg-white/95 p-2.5 text-[11px] leading-snug text-slate-700 opacity-0 shadow-xl backdrop-blur-xl transition-all group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 sm:max-w-md">
                         <span className="eyebrow block text-[9px] text-slate-400">
                           CV Source {edLow ? "• Review required" : "• Verified"}
                         </span>
@@ -549,7 +549,7 @@ export function BackgroundClient({ appMode }: { appMode: AppMode }) {
                     className="group relative rounded-xl border border-slate-200/70 bg-white/45 p-2.5"
                   >
                     <div className="flex items-center gap-2">
-                      <div className="grid flex-1 gap-2 sm:grid-cols-4">
+                      <div className="grid min-w-0 flex-1 grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
                         <input
                           type="text"
                           value={role.company}
@@ -617,7 +617,7 @@ export function BackgroundClient({ appMode }: { appMode: AppMode }) {
                         </button>
                       )}
                     </div>
-                    <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                    <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
                       <input
                         type="text"
                         value={role.start ?? ""}
@@ -638,7 +638,7 @@ export function BackgroundClient({ appMode }: { appMode: AppMode }) {
                       />
                     </div>
                     {role.sourceSnippet && (
-                      <div className="pointer-events-none invisible absolute left-0 top-full z-20 mt-1.5 max-w-md rounded-xl border border-slate-200 bg-white/95 p-2.5 text-[11px] leading-snug text-slate-700 opacity-0 shadow-xl backdrop-blur-xl transition-all group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+                      <div className="pointer-events-none invisible absolute left-0 top-full z-20 mt-1.5 max-w-[calc(100vw-3rem)] rounded-xl border border-slate-200 bg-white/95 p-2.5 text-[11px] leading-snug text-slate-700 opacity-0 shadow-xl backdrop-blur-xl transition-all group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 sm:max-w-md">
                         <span className="eyebrow block text-[9px] text-slate-400">
                           CV Source {role.start ? `• ${role.start} – ${role.end ?? ""}` : ""}
                         </span>
@@ -693,7 +693,7 @@ export function BackgroundClient({ appMode }: { appMode: AppMode }) {
                       className="rounded-xl border border-slate-200/80 bg-white/55 p-3"
                     >
                       <div className="flex items-center gap-2">
-                        <div className="grid flex-1 gap-2 sm:grid-cols-3">
+                        <div className="grid min-w-0 flex-1 grid-cols-1 gap-2 sm:grid-cols-3">
                           <input
                             type="text"
                             value={proj.name}
@@ -790,7 +790,7 @@ export function BackgroundClient({ appMode }: { appMode: AppMode }) {
                       className="rounded-xl border border-slate-200/80 bg-white/55 p-3"
                     >
                       <div className="flex items-center gap-2">
-                        <div className="grid flex-1 gap-2 sm:grid-cols-3">
+                        <div className="grid min-w-0 flex-1 grid-cols-1 gap-2 sm:grid-cols-3">
                           <input
                             type="text"
                             value={act.title}
@@ -971,8 +971,8 @@ export function BackgroundClient({ appMode }: { appMode: AppMode }) {
         </form>
 
         {/* Right: Sticky CV Extractor + Quality Meter */}
-        <aside className="space-y-6 lg:sticky lg:top-24 lg:col-span-4 lg:self-start">
-          <section className="surface-card p-6">
+        <aside className="order-first min-w-0 space-y-6 lg:order-last lg:sticky lg:top-24 lg:col-span-4 lg:self-start">
+          <section className="surface-card p-5 sm:p-6">
             <div className="flex items-center justify-between">
               <h2 className="text-base font-semibold text-slate-950">
                 CV Auto-Extract

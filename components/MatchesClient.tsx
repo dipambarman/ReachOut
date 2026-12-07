@@ -87,6 +87,7 @@ export function MatchesClient({
   const [emailFilter, setEmailFilter] = useState<
     "all" | "verified" | "risky" | "unknown"
   >("all");
+  const [openScoreId, setOpenScoreId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
@@ -229,7 +230,7 @@ export function MatchesClient({
       </div>
 
       {/* KPI Strip */}
-      <div className="grid gap-4 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <div className="surface-card px-5 py-4">
           <p className="eyebrow text-slate-500">Founders Ranked</p>
           <p className="font-mono-meta mt-1 text-2xl font-bold text-slate-950">
@@ -281,8 +282,8 @@ export function MatchesClient({
           className="w-full rounded-xl border border-slate-200/90 bg-white/75 px-3.5 py-2 text-sm focus:border-emerald-700 focus:bg-white focus:outline-none md:max-w-xs"
         />
 
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-1 rounded-xl border border-slate-200/80 bg-slate-100/70 p-0.5 text-xs">
+        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+          <div className="flex flex-wrap items-center gap-1 rounded-xl border border-slate-200/80 bg-slate-100/70 p-0.5 text-xs">
             {(["all", "verified", "risky", "unknown"] as const).map((status) => (
               <button
                 key={status}
@@ -307,7 +308,7 @@ export function MatchesClient({
             id="matches-sector-select"
             value={sectorFilter}
             onChange={(e) => setSectorFilter(e.target.value)}
-            className="rounded-xl border border-slate-200/90 bg-white/85 px-3 py-1.5 text-xs font-medium text-slate-800 focus:border-emerald-700 focus:outline-none"
+            className="w-full rounded-xl border border-slate-200/90 bg-white/85 px-3 py-1.5 text-xs font-medium text-slate-800 focus:border-emerald-700 focus:outline-none sm:w-auto"
           >
             <option value="all">All Sectors</option>
             {sectors.map((s) => (
@@ -442,7 +443,13 @@ export function MatchesClient({
                     <button
                       type="button"
                       tabIndex={0}
+                      aria-expanded={openScoreId === founder.id}
                       aria-label={`Score breakdown for ${founder.name}: ${match.score} out of 100`}
+                      onClick={() =>
+                        setOpenScoreId((prev) =>
+                          prev === founder.id ? null : founder.id
+                        )
+                      }
                       className="rounded-xl border border-slate-200/90 bg-white/90 px-3 py-1.5 text-center shadow-2xs transition-all hover:border-emerald-700 focus:border-emerald-700 focus:outline-none"
                     >
                       <span className="font-mono-meta text-lg font-bold tabular-nums text-slate-950">
@@ -453,7 +460,13 @@ export function MatchesClient({
                       </span>
                     </button>
 
-                    <div className="pointer-events-none invisible absolute right-0 top-full z-20 mt-2 w-56 rounded-xl border border-slate-200 bg-white/95 p-3.5 opacity-0 shadow-xl backdrop-blur-xl transition-all duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+                    <div
+                      className={`pointer-events-none absolute left-0 top-full z-20 mt-2 w-56 max-w-[calc(100vw-3rem)] rounded-xl border border-slate-200 bg-white/95 p-3.5 shadow-xl backdrop-blur-xl transition-all duration-150 md:left-auto md:right-0 ${
+                        openScoreId === founder.id
+                          ? "visible opacity-100"
+                          : "invisible opacity-0 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100"
+                      }`}
+                    >
                       <p className="eyebrow border-b border-slate-100 pb-1.5 text-slate-500">
                         Score Breakdown
                       </p>
@@ -483,7 +496,7 @@ export function MatchesClient({
                     </div>
                   </div>
 
-                  <div className="flex flex-col gap-1.5">
+                  <div className="flex flex-row gap-2 md:flex-col md:gap-1.5">
                     <Link
                       href={`/founders/${founder.id}`}
                       className="rounded-lg bg-[#0F3D2E] px-3.5 py-1.5 text-center text-xs font-semibold text-white transition-colors hover:bg-[#14533F]"
