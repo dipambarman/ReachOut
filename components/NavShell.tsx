@@ -207,8 +207,9 @@ export function NavShell({
             </div>
 
             <p className="text-slate-500">
-              CVs are parsed locally in your browser • Public business contact
-              data only • Outbound sends locked to preview inboxes.
+              Your PDF is read in your browser (client-side in hosted mode;
+              optional AI parsing is never stored or logged) • Public business
+              contact data only • Outbound sends locked to test preview inboxes.
             </p>
           </div>
 

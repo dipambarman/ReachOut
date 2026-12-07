@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   IncompleteProfileBadge,
   UnverifiedTitleBadge,
@@ -59,6 +59,8 @@ export function OutreachReviewClient({
 
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const recheckTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const recheckAbortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     fetch("/api/send-test-email")
@@ -131,10 +133,16 @@ export function OutreachReviewClient({
 
   async function recheckClaims(nextBody: string) {
     if (!profile) return;
+    if (recheckAbortRef.current) {
+      recheckAbortRef.current.abort();
+    }
+    const controller = new AbortController();
+    recheckAbortRef.current = controller;
     setIsChecking(true);
     try {
       const res = await fetch("/api/draft-email", {
         method: "POST",
+        signal: controller.signal,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           user: profile,
@@ -143,17 +151,26 @@ export function OutreachReviewClient({
         }),
       });
       const data = await res.json();
-      if (res.ok && Array.isArray(data.claimsMap)) {
+      if (!controller.signal.aborted && res.ok && Array.isArray(data.claimsMap)) {
         setClaimsMap(data.claimsMap);
       }
+    } catch {
+      // Aborted or transient network error during live typing
     } finally {
-      setIsChecking(false);
+      if (!controller.signal.aborted) {
+        setIsChecking(false);
+      }
     }
   }
 
   function handleBodyChange(nextBody: string) {
     setBody(nextBody);
-    void recheckClaims(nextBody);
+    if (recheckTimerRef.current) {
+      clearTimeout(recheckTimerRef.current);
+    }
+    recheckTimerRef.current = setTimeout(() => {
+      void recheckClaims(nextBody);
+    }, 250);
   }
 
   function handleRemoveUnsupported() {
@@ -205,6 +222,7 @@ export function OutreachReviewClient({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          user: profile,
           founderId: founder.id,
           to: testRecipient,
           subject: finalSubject,
@@ -213,6 +231,9 @@ export function OutreachReviewClient({
         }),
       });
       const data = await res.json();
+      if (Array.isArray(data.claimsMap)) {
+        setClaimsMap(data.claimsMap);
+      }
       if (!res.ok) throw new Error(data.error || "Test send failed");
 
       const defaultFollowUp = new Date(Date.now() + 4 * 24 * 60 * 60 * 1000)
@@ -371,14 +392,19 @@ export function OutreachReviewClient({
         <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-950 backdrop-blur-md">
           {notice}{" "}
           {lastPreviewUrl && (
-            <a
-              href={lastPreviewUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="ml-1 font-semibold underline"
-            >
-              Open Ethereal Preview ↗
-            </a>
+            <>
+              <a
+                href={lastPreviewUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="ml-1 font-semibold underline"
+              >
+                Open Test Preview (Public URL) ↗
+              </a>
+              <span className="ml-1.5 text-xs text-emerald-900">
+                (Note: Ethereal preview links are public to anyone with the URL.)
+              </span>
+            </>
           )}{" "}
           <Link href="/tracker" className="ml-2 font-semibold underline">
             Open Tracker →
@@ -495,7 +521,7 @@ export function OutreachReviewClient({
             </div>
             <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
               {appMode === "hosted"
-                ? "Recipient is locked to a disposable Ethereal preview inbox so you can inspect test delivery safely without ever emailing a founder."
+                ? "Recipient is locked to a disposable Ethereal preview inbox so founders are never emailed. Note: Ethereal preview links are public to anyone with the URL—avoid putting sensitive personal data in test sends."
                 : "Recipient is locked to your configured local test inbox (Mailpit) so real founders are never contacted."}
             </p>
 

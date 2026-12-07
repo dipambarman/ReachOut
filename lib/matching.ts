@@ -198,6 +198,33 @@ function tokenJaccard(a: string[], bText: string): number {
   return hits / Math.min(tokensA.size, 4);
 }
 
+const SECTOR_ALIAS_KEYWORDS: Record<string, string[]> = {
+  deeptech: ["deeptech", "deep tech", "semiconductor", "defence", "maritime", "foundation models"],
+  semiconductors: ["semiconductor", "chip design", "silicon"],
+  "defence / maritime ai": ["defence", "defense", "maritime"],
+  "ai infra / foundation models": ["foundation models", "ai / enterprise", "enterprise video", "developer tools"],
+  robotics: ["robotics"],
+  "consumer hardware": ["consumer hardware", "hardware"],
+};
+
+function matchesSector(userSector: string, startupSector: string): boolean {
+  const uNorm = normalize(userSector);
+  const sNorm = normalize(startupSector);
+  if (!uNorm || !sNorm) return false;
+  if (uNorm === sNorm || sNorm.includes(uNorm) || uNorm.includes(sNorm)) {
+    return true;
+  }
+  const aliases = SECTOR_ALIAS_KEYWORDS[uNorm];
+  if (aliases && aliases.some((kw) => sNorm.includes(kw))) {
+    return true;
+  }
+  const sAliases = SECTOR_ALIAS_KEYWORDS[sNorm];
+  if (sAliases && sAliases.some((kw) => uNorm.includes(kw))) {
+    return true;
+  }
+  return false;
+}
+
 function scoreSectorAndInterest(
   user: UserProfile,
   startup: Startup,
@@ -205,17 +232,11 @@ function scoreSectorAndInterest(
   reasons: string[]
 ): number {
   const startupSource = startup.sourceUrls[0];
-  const startupSectorNorm = normalize(startup.sector);
   let score = 0;
 
-  const matchedSector = user.targetSectors.find((s) => {
-    const n = normalize(s);
-    return (
-      n === startupSectorNorm ||
-      startupSectorNorm.includes(n) ||
-      n.includes(startupSectorNorm)
-    );
-  });
+  const matchedSector = user.targetSectors.find((s) =>
+    matchesSector(s, startup.sector)
+  );
 
   if (matchedSector) {
     overlapFacts.push({

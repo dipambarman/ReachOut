@@ -139,8 +139,8 @@ export function TrackerClient({
             Outreach Tracker
           </h1>
           <p className="mt-1.5 text-sm text-slate-600">
-            Monitor test-sent emails, Ethereal previews, scheduled follow-ups,
-            and reply notes.
+            Monitor test-sent emails, public test inbox previews, scheduled
+            follow-ups, and reply notes.
           </p>
         </div>
 
@@ -254,9 +254,10 @@ export function TrackerClient({
                             href={entry.previewUrl}
                             target="_blank"
                             rel="noreferrer"
+                            title="Note: Ethereal preview links are public to anyone with the URL."
                             className="font-semibold text-emerald-800 underline"
                           >
-                            Ethereal Preview ↗
+                            Test Preview (Public URL) ↗
                           </a>
                         </>
                       )}

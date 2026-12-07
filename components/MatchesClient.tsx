@@ -172,12 +172,12 @@ export function MatchesClient({
           Save your CV or autofill a quick profile to inspect explainable scores
           and verified founder overlaps.
         </p>
-        <div className="mt-6 flex justify-center gap-3">
+        <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Link
             href="/"
             className="rounded-xl bg-[#0F3D2E] px-5 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-[#14533F]"
           >
-            Go to Profile
+            Go to Profile &amp; Upload CV →
           </Link>
           <button
             type="button"
@@ -187,7 +187,7 @@ export function MatchesClient({
             }}
             className="rounded-xl border border-slate-200 bg-white/80 px-5 py-2.5 text-xs font-semibold text-slate-800 hover:bg-white"
           >
-            Autofill Demo Profile
+            Try Sample Profile
           </button>
         </div>
       </div>

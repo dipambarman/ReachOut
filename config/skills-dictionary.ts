@@ -89,16 +89,18 @@ export const KNOWN_COMPANIES = [
 ] as const;
 
 export const KNOWN_SECTORS = [
-  "Fintech",
-  "B2B SaaS",
+  "Deeptech",
+  "Semiconductors",
+  "Defence / Maritime AI",
+  "AI Infra / Foundation Models",
+  "Robotics",
+  "Consumer Hardware",
   "DevTools / AI",
+  "B2B SaaS",
+  "Fintech",
   "AI / Speech",
   "Healthtech",
-  "Agritech",
   "Logistics / EV",
-  "ClimateTech",
-  "Consumer",
-  "Edtech",
 ] as const;
 
 export const KNOWN_CITIES = [

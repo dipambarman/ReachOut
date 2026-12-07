@@ -4,8 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { KNOWN_SECTORS, KNOWN_SKILLS } from "@/config/skills-dictionary";
 import { extractPdfTextInBrowser } from "@/lib/browser-pdf";
-import { parseCvTextDeterministic } from "@/lib/cv-parser";
 import { loadProfileFromDb, saveProfileToDb } from "@/lib/db";
+import { TemplateProvider } from "@/lib/llm/template-provider";
 import { evaluateProfileQuality } from "@/lib/profile-quality";
 import type { AppMode } from "@/lib/providers";
 import type { StagePreference, UserProfile } from "@/lib/schemas";
@@ -103,10 +103,11 @@ export function BackgroundClient({ appMode }: { appMode: AppMode }) {
     setExtractedPreview(text);
 
     if (appMode === "hosted" || providerMode === "template") {
-      const parsed = parseCvTextDeterministic(text);
+      const provider = new TemplateProvider();
+      const parsed = await provider.extractProfileFromText(text);
       applyExtracted(
         parsed,
-        `Extracted ${sourceLabel} locally in your browser. Review and refine any field below.`
+        `Extracted ${sourceLabel} client-side in your browser. Review and refine any field below.`
       );
       return;
     }
@@ -357,6 +358,13 @@ export function BackgroundClient({ appMode }: { appMode: AppMode }) {
                 + Add institution
               </button>
             </div>
+            {profile.education.every(
+              (ed) => !ed.college.trim() && !ed.degree.trim() && ed.gradYear === null
+            ) && (
+              <p className="mt-1.5 text-xs text-slate-500">
+                No education added yet — upload your CV or enter your school, degree, and graduation year below.
+              </p>
+            )}
             <div className="mt-3 space-y-2.5">
               {(profile.education.length
                 ? profile.education
@@ -478,6 +486,13 @@ export function BackgroundClient({ appMode }: { appMode: AppMode }) {
                 + Add role
               </button>
             </div>
+            {profile.roles.every(
+              (r) => !r.company.trim() && !r.title.trim() && r.years === null
+            ) && (
+              <p className="mt-1.5 text-xs text-slate-500">
+                No experience listed yet — add internships or full-time roles below, or leave blank if you&apos;re a student / recent graduate.
+              </p>
+            )}
             <div className="mt-3 space-y-2.5">
               {(profile.roles.length
                 ? profile.roles
@@ -828,17 +843,30 @@ export function BackgroundClient({ appMode }: { appMode: AppMode }) {
                 placeholder="TypeScript, Next.js, Python, PostgreSQL"
                 className="mt-1.5 w-full rounded-xl border border-slate-200/90 bg-white/75 px-3.5 py-2 text-sm focus:border-emerald-700 focus:bg-white focus:outline-none"
               />
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {KNOWN_SKILLS.slice(0, 6).map((sk) => (
-                  <button
-                    key={sk}
-                    type="button"
-                    onClick={() => addQuickSkill(sk)}
-                    className="rounded-full border border-slate-200 bg-white/80 px-2.5 py-0.5 font-mono-meta text-[10px] text-slate-600 transition-colors hover:border-emerald-600 hover:text-emerald-800"
-                  >
-                    + {sk}
-                  </button>
-                ))}
+              <div className="mt-2.5">
+                <span className="block font-mono-meta text-[10px] uppercase tracking-wider text-slate-400">
+                  Suggestions (click to add)
+                </span>
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  {KNOWN_SKILLS.slice(0, 8)
+                    .filter(
+                      (sk) =>
+                        !parsedSkills.some(
+                          (ps) => ps.toLowerCase() === sk.toLowerCase()
+                        )
+                    )
+                    .slice(0, 6)
+                    .map((sk) => (
+                      <button
+                        key={sk}
+                        type="button"
+                        onClick={() => addQuickSkill(sk)}
+                        className="rounded-full border border-dashed border-slate-300 bg-slate-50/75 px-2.5 py-0.5 font-mono-meta text-[10px] text-slate-600 transition-colors hover:border-emerald-600 hover:bg-emerald-50/70 hover:text-emerald-900"
+                      >
+                        + {sk}
+                      </button>
+                    ))}
+                </div>
               </div>
             </div>
             <div>
@@ -982,7 +1010,7 @@ export function BackgroundClient({ appMode }: { appMode: AppMode }) {
                   {isParsing ? "Extracting PDF..." : "Drop or select CV PDF"}
                 </span>
                 <span className="mt-1.5 text-xs text-slate-500">
-                  Parsed locally via pdf.js • Section-aware extraction
+                  Your PDF is read in your browser • Client-side extraction (AI server parse never stored)
                 </span>
                 <input
                   type="file"

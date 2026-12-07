@@ -7,8 +7,8 @@ Built with Next.js (App Router), TypeScript, Tailwind CSS, Zod, `pdfjs-dist`, `i
 
 | Mode | Default? | LLM | CV Extraction | Email Test Inbox | Setup |
 | --- | --- | --- | --- | --- | --- |
-| **`hosted`** | Yes (Vercel) | `TemplateProvider` (deterministic, zero download) | Browser `pdf.js` (never uploaded) | Runtime Ethereal + preview URL (5/hr/IP) | **Zero env vars** |
-| **`full`** | Local Docker | `OllamaProvider` (fallback to templates) | Browser `pdf.js` + Ollama JSON | Mailpit (`TEST_RECIPIENT` guard) | `docker compose up` |
+| **`hosted`** | Yes (Vercel) | `TemplateProvider` (deterministic, zero download) | Browser `pdf.js` + client-side parser | Runtime Ethereal preview URL (5/hr/IP, public URL) | **Zero env vars** |
+| **`full`** | Local Docker | `OllamaProvider` (fallback to templates) | Browser `pdf.js` → `/api/parse-cv` (not stored) | Mailpit (`TEST_RECIPIENT` guard) | `docker compose up` |
 
 Check active mode and providers anytime at `/health` (JSON) or `/about`.
 
@@ -72,6 +72,7 @@ Stages (each contributes `source`, `method`, `detail`, and `contribution` to `co
 
 ## Outreach Compliance & Data Provenance
 
+- **Browser PDF reading + transparent parsing**: Your PDF is read in your browser. In `hosted` mode, deterministic parsing runs client-side; when server parsing (`/api/parse-cv`) is called in `full`/AI mode, extracted text is sent to the server for parsing and is not stored or logged.
 - **Public business contact data only**: LinkedIn URLs are stored as outbound links only and are never scraped.
 - **Source stored per address**: Every address stores `confidenceScore`, `evidence[]`, and `checkedAt` (`Last verified`), shown on the Founder Profile screen.
 - **Opt-out & deletion path**: Opt out and delete any founder's data on the Founder Profile screen, or purge all IndexedDB state via the footer (`Purge Data`), with **Export JSON** / **Import JSON** portability.

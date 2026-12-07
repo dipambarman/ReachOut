@@ -23,15 +23,17 @@ const sendTimestampsByIp = new Map<string, number[]>();
 export function checkRateLimit(
   ip: string,
   now = Date.now(),
-  limit = MAX_SENDS_PER_HOUR
+  limit = MAX_SENDS_PER_HOUR,
+  scope = "send-test-email"
 ): void {
-  const key = ip.trim() || "unknown";
+  const cleanIp = ip.trim() || "unknown";
+  const key = `${scope}:${cleanIp}`;
   const recent = (sendTimestampsByIp.get(key) ?? []).filter(
     (ts) => now - ts < RATE_WINDOW_MS
   );
   if (recent.length >= limit) {
     throw new RateLimitError(
-      `Rate limit exceeded: max ${limit} test sends per hour per IP in hosted mode.`
+      `Rate limit exceeded for ${scope}: max ${limit} requests per hour per IP.`
     );
   }
   recent.push(now);
@@ -153,11 +155,11 @@ async function getOrCreateEtherealAccount() {
   return cachedEtherealAccount;
 }
 
-function buildTestBanner(input: SendMailInput, label: string): string {
+export function buildTestBanner(input: SendMailInput, label: string): string {
   return [
     `[REACHOUT ${label} — NEVER SENT TO REAL FOUNDERS]`,
     input.intendedFounderName
-      ? `Drafted for: ${input.intendedFounderName} (${input.intendedFounderEmail || "no email"})`
+      ? `Drafted for founder profile: ${input.intendedFounderName}`
       : null,
     "---",
     "",

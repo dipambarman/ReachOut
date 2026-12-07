@@ -227,9 +227,11 @@ export default function AboutPage() {
               1. Client-Side Resume Privacy
             </p>
             <p className="mt-1">
-              PDFs are parsed directly in your browser using{" "}
-              <code className="font-mono-meta">pdf.js</code> and stored locally
-              in IndexedDB with one-click JSON export and purge controls.
+              Your PDF is read in your browser using{" "}
+              <code className="font-mono-meta">pdf.js</code>. Standard parsing
+              runs client-side; optional server-side AI parsing is never logged
+              or stored. Local profile state uses IndexedDB with one-click
+              export and purge controls.
             </p>
           </div>
           <div>

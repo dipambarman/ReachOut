@@ -14,9 +14,9 @@ Reachout supports two runtime modes controlled by `APP_MODE`:
 4. Click **Deploy**.
 
 ### What works out of the box on Vercel
-- **CV PDF parsing**: Runs 100% client-side in the browser via `pdfjs-dist` (`public/pdf.worker.min.mjs`); PDFs are never uploaded to serverless functions.
-- **Email drafting & Claims Check**: Runs deterministically on `TemplateProvider` with zero downloads, zero API keys, and strict sentence-level verification.
-- **Safe test sending**: Uses `nodemailer.createTestAccount()` (Ethereal) at runtime, locks the recipient to the Ethereal inbox, enforces 5 sends/IP/hour, and returns a clickable preview URL.
+- **CV PDF reading & parsing**: Your PDF is read in your browser via `pdfjs-dist` (`public/pdf.worker.min.mjs`). In `hosted` mode deterministic parsing runs client-side; when server-side `/api/parse-cv` is used in `full` mode, extracted text is sent to the server for parsing and is not stored or logged.
+- **Email drafting & Claims Check**: Runs deterministically on `TemplateProvider` in hosted mode (zero downloads, zero API keys, and server-side claims verification on test send).
+- **Safe test sending**: Uses `nodemailer.createTestAccount()` (Ethereal) at runtime, locks the recipient to the Ethereal inbox, enforces best-effort 5 sends/IP/hour, and returns a clickable preview URL (**note: Ethereal preview links are public to anyone with the URL**).
 - **Persistence**: User profile, drafts, tracker, and opt-outs live in browser **IndexedDB** (`idb`) with **Export JSON** / **Import JSON** portability.
 - **Verified founder emails**: Read statically from `data/seed.json` and `data/founder-emails.verified.json` (precomputed offline before deploy).
 

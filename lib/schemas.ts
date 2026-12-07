@@ -18,62 +18,62 @@ export const FieldConfidenceEnum = z.enum(["high", "low"]);
 export type FieldConfidence = z.infer<typeof FieldConfidenceEnum>;
 
 export const EducationSchema = z.object({
-  college: z.string().trim(),
-  degree: z.string().trim(),
+  college: z.string().trim().max(200),
+  degree: z.string().trim().max(200),
   gradYear: z.union([z.number().int().min(1950).max(2035), z.null()]).default(null),
   startYear: z.union([z.number().int().min(1950).max(2035), z.null()]).optional(),
   endYear: z.union([z.number().int().min(1950).max(2035), z.null()]).optional(),
   confidence: FieldConfidenceEnum.optional(),
-  sourceSnippet: z.string().optional(),
+  sourceSnippet: z.string().max(400).optional(),
 });
 export type Education = z.infer<typeof EducationSchema>;
 
 export const RoleSchema = z.object({
-  company: z.string().trim(),
-  title: z.string().trim(),
-  sector: z.string().trim().default(""),
+  company: z.string().trim().max(200),
+  title: z.string().trim().max(200),
+  sector: z.string().trim().max(120).default(""),
   years: z.union([z.number().min(0).max(60), z.null()]).default(null),
-  start: z.string().nullable().optional(),
-  end: z.string().nullable().optional(),
+  start: z.string().max(40).nullable().optional(),
+  end: z.string().max(40).nullable().optional(),
   confidence: FieldConfidenceEnum.optional(),
-  sourceSnippet: z.string().optional(),
+  sourceSnippet: z.string().max(400).optional(),
 });
 export type Role = z.infer<typeof RoleSchema>;
 
 export const ProjectItemSchema = z.object({
-  name: z.string().trim(),
-  stack: z.array(z.string().trim()).default([]),
-  description: z.string().trim().default(""),
-  url: z.string().trim().default(""),
-  sourceSnippet: z.string().optional(),
+  name: z.string().trim().max(200),
+  stack: z.array(z.string().trim().max(80)).max(30).default([]),
+  description: z.string().trim().max(1000).default(""),
+  url: z.string().trim().max(300).default(""),
+  sourceSnippet: z.string().max(400).optional(),
 });
 export type ProjectItem = z.infer<typeof ProjectItemSchema>;
 
 export const ActivityItemSchema = z.object({
-  title: z.string().trim(),
-  organization: z.string().trim().default(""),
+  title: z.string().trim().max(200),
+  organization: z.string().trim().max(200).default(""),
   year: z.union([z.number().int().min(1950).max(2035), z.null()]).default(null),
-  description: z.string().trim().default(""),
+  description: z.string().trim().max(1000).default(""),
   confidence: FieldConfidenceEnum.optional(),
-  sourceSnippet: z.string().optional(),
+  sourceSnippet: z.string().max(400).optional(),
 });
 export type ActivityItem = z.infer<typeof ActivityItemSchema>;
 
 export const UserProfileSchema = z.object({
-  id: z.string().min(1),
-  name: z.string().trim().min(1, "Name is required"),
-  email: z.string().trim().email("Valid email required").or(z.literal("")),
-  city: z.string().trim().default(""),
+  id: z.string().min(1).max(100),
+  name: z.string().trim().min(1, "Name is required").max(150),
+  email: z.string().trim().email("Valid email required").max(254).or(z.literal("")),
+  city: z.string().trim().max(150).default(""),
   cityConfidence: FieldConfidenceEnum.optional(),
-  citySourceSnippet: z.string().optional(),
-  education: z.array(EducationSchema).default([]),
-  skills: z.array(z.string().trim().min(1)).default([]),
-  interests: z.array(z.string().trim().min(1)).default([]),
-  targetSectors: z.array(z.string().trim().min(1)).default([]),
-  stagePreference: z.array(StagePreferenceEnum).default(["any"]),
-  roles: z.array(RoleSchema).default([]),
-  projects: z.array(ProjectItemSchema).optional(),
-  activities: z.array(ActivityItemSchema).optional(),
+  citySourceSnippet: z.string().max(400).optional(),
+  education: z.array(EducationSchema).max(20).default([]),
+  skills: z.array(z.string().trim().min(1).max(80)).max(50).default([]),
+  interests: z.array(z.string().trim().min(1).max(100)).max(30).default([]),
+  targetSectors: z.array(z.string().trim().min(1).max(100)).max(25).default([]),
+  stagePreference: z.array(StagePreferenceEnum).max(10).default(["any"]),
+  roles: z.array(RoleSchema).max(25).default([]),
+  projects: z.array(ProjectItemSchema).max(25).optional(),
+  activities: z.array(ActivityItemSchema).max(25).optional(),
 });
 export type UserProfile = z.infer<typeof UserProfileSchema>;
 
@@ -190,7 +190,7 @@ export const ProfileFieldClaimSchema = z.object({
 export type ProfileFieldClaim = z.infer<typeof ProfileFieldClaimSchema>;
 
 export const ClaimEntrySchema = z.object({
-  sentence: z.string().min(1),
+  sentence: z.string().min(1).max(1000),
   supportedBy: z.union([OverlapFactSchema, ProfileFieldClaimSchema]).nullable(),
 });
 export type ClaimEntry = z.infer<typeof ClaimEntrySchema>;
@@ -205,16 +205,16 @@ export const OutreachStatusEnum = z.enum([
 export type OutreachStatus = z.infer<typeof OutreachStatusEnum>;
 
 export const OutreachSchema = z.object({
-  id: z.string().min(1),
-  founderId: z.string().min(1),
-  subject: z.string().trim().min(1),
-  body: z.string().trim().min(1),
-  claimsMap: z.array(ClaimEntrySchema),
+  id: z.string().min(1).max(120),
+  founderId: z.string().min(1).max(100),
+  subject: z.string().trim().min(1).max(200),
+  body: z.string().trim().min(1).max(5000),
+  claimsMap: z.array(ClaimEntrySchema).max(50),
   status: OutreachStatusEnum.default("drafted"),
-  lastActionAt: z.string().min(1),
-  followUpAt: z.string().nullable().default(null),
-  previewUrl: z.string().nullable().default(null),
-  notes: z.string().default(""),
+  lastActionAt: z.string().min(1).max(64),
+  followUpAt: z.string().max(32).nullable().default(null),
+  previewUrl: HttpUrlSchema.nullable().default(null),
+  notes: z.string().max(1000).default(""),
 });
 export type Outreach = z.infer<typeof OutreachSchema>;
 
